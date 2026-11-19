@@ -82,7 +82,7 @@ def plot_examples(pid, ys, stats, file):
         ax.set_xlabel('time [s]')
     fig.colorbar(im, ax=axes[:, 1:], location='right', shrink=0.9, aspect=30, label='LFP [µV]')
     fig.suptitle(f'{pid}', fontsize=11)
-    fig.savefig(file, dpi=80, pil_kwargs={'quality': 80})
+    fig.savefig(file, dpi=160, pil_kwargs={'quality': 90})
     plt.close(fig)
 
 

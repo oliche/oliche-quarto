@@ -63,6 +63,7 @@ or more remove task-locked responses from typical analysis windows.**
 | sporadic | ibl_witten_29/2021-06-14/003 probe00 | −3.0 | −2.92 | [viz](https://viz.internationalbrainlab.org/app?spikesorting=ss_2024-05-06&dset=bwm&pid=7d63ab43-95e4-41f5-bd43-c629578de7a9&tid=0&cid=0&qc=0#trialviewer) · [alyx](https://alyx.internationalbrainlab.org/admin/experiments/probeinsertion/7d63ab43-95e4-41f5-bd43-c629578de7a9/change/) |
 | sporadic | UCLA034/2022-01-25/001 probe00 | −1.0 | −0.96 | [viz](https://viz.internationalbrainlab.org/app?spikesorting=ss_2024-05-06&dset=bwm&pid=f9d8aacd-b2a0-49f2-bd71-c2f5aadcfdd1&tid=0&cid=0&qc=0#trialviewer) · [alyx](https://alyx.internationalbrainlab.org/admin/experiments/probeinsertion/f9d8aacd-b2a0-49f2-bd71-c2f5aadcfdd1/change/) |
 
+![Channel locations of the 17 shifted BWM insertions, dorsal and left views, coloured by Allen region (dark grey: outside the brain). Labels point to the most dorsal channel of each insertion. Brain mesh from the iblatlas Allen label volume, rendered with pyvista: `scripts/017_probe_locations.py`, `scripts/017_probe_locations_render.py`.](figures/017_probe_locations.png)
 
 ## Impact on BWM decoding
 
