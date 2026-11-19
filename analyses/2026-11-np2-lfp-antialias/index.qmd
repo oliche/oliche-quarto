@@ -1,0 +1,124 @@
+---
+title: "NP2 LFP Anti-Aliasing Bug"
+description: "The NP2 LF was low-passed at 3 kHz instead of 1 kHz before decimation. The atlas features don't change: no urgency to re-run."
+date: "2026-11-19"
+author: "Olivier Winter"
+categories: [electrophysiology, LFP, Neuropixels, NP2, QC, ephys-atlas]
+---
+
+`NP2Converter` builds the 2.5 kHz LF of NP2 recordings by low-passing the 30 kHz signal and keeping one sample in 12.
+The low-pass was meant to cut at 1 kHz. Because `scipy.signal.butter` was called without `fs`, it cut at **3 kHz**,
+far above the 1.25 kHz Nyquist frequency of the LF
+([ibl-neuropixel#102](https://github.com/int-brain-lab/ibl-neuropixel/issues/102)). Spike-band energy between 1.25
+and about 3 kHz folds back into the LF band. The fix (N=4 Butterworth at 1 kHz, `fs=fs_ap`) was merged in
+[#105](https://github.com/int-brain-lab/ibl-neuropixel/pull/105). Every NP2 `lf.cbin` registered so far was made with
+the bugged filter.
+
+::: {.callout-tip}
+## Take-away
+**There is no urgency to re-run, and the re-run won't change the atlas features.** The aliased energy sits above
+300 Hz. The LF, CSD and bipolar (BPR) features use 0.5–300 Hz, and lfpack keeps only up to 125 Hz. On a hippocampal
+NP2.4 shank, the fix changes every feature 10–100× less than two snippets of the same recording differ from each
+other. The only data affected in practice is the 2.5 kHz `lf.cbin` above about 300 Hz.
+:::
+
+## Dataset
+
+| | |
+|---|---|
+| pid | [`2dc9f15a-1664-4428-b4e0-62dba4e89f69`](https://alyx.internationalbrainlab.org/admin/experiments/probeinsertion/2dc9f15a-1664-4428-b4e0-62dba4e89f69/change/) |
+| eid | `40da3938-88a1-415a-9f17-d6f257d1aee3` |
+| session | steinmetzlab / KM_012 / 2024-02-29 / 001, `probe01c` |
+| probe | NP2.4, one shank, 96 channels: CA1 (38), CA2 (8), CA3 (50) |
+| snippets | 25 s at t=600 s (main) and t=1200 s (variability yardstick) |
+
+Of the 25 NP2 insertions with channels in CA1, this shank has the most hippocampal channels. I streamed the raw 30 kHz
+AP and re-ran `extract_lfp` with both filters. The registered `lf.cbin` matches the old-filter output to within
+0.15%, which confirms the bug is in the registered data.
+
+## What the bug changes in the raw LF
+
+![**A.** Gain of the old and fixed filters (`sosfiltfilt`). Everything above 1.25 kHz (grey) aliases into the LF.
+**B.** Median LF power spectrum: identical below 300 Hz. **C.** Before/after power ratio per channel.
+**D.** A sharp transient in CA1, high-passed at 150 Hz.](figures/np2_lfp_antialias_spectra.png)
+
+- **Below 300 Hz:** no change (< 0.2 dB).
+- **500–700 Hz:** the bugged LF sits on a flat aliased floor, 1.1–1.5 dB higher.
+- **Above about 900 Hz:** most of the gap comes from the new filter's own roll-off (−3 dB at 900 Hz, −6 dB at
+  1 kHz), not from removed aliasing.
+- **Fast transients:** in the 150–1250 Hz band, they can peak at up to twice their true amplitude.
+
+## After lfpack pre-processing
+
+The two LF versions went through lfpack's canonical pre-processing (`resample_denoise_lfp_cbin` with lfpack's
+arguments): 0.5 Hz high-pass, CAR, FIR decimation from 2500 to 250 Hz, then NP2 Cadzow. The signal shown is bipolar
+referencing: the first spatial difference along each column divided by the inter-site distance, with its sign flipped.
+This is the electric field E = −dV/dy in V/m (`current_source_density(n=1, scale=True, sigma=-1)`).
+For display only, the traces were FFT-interpolated from 250 to 750 Hz by zero-padding the spectrum. Both windows use
+the same gain. (sign is flipped on displays here).
+
+::: {layout-ncol=2}
+![BPR, after the fix (density)](figures/np2_lfpack_viewephys_BPR_after_fix_750Hz_current.png)
+
+![BPR, before the fix (density)](figures/np2_lfpack_viewephys_BPR_before_bug_750Hz_current.png)
+
+![BPR, after the fix (wiggle)](figures/np2_lfpack_viewephys_BPR_after_fix_750Hz_wiggle.png)
+
+![BPR, before the fix (wiggle)](figures/np2_lfpack_viewephys_BPR_before_bug_750Hz_wiggle.png)
+:::
+
+The traces before and after the fix are indistinguishable. Over the 3 s window (618.5–621.5 s), the difference is
+
+| | before − after, relative to signal RMS |
+|---|--:|
+| LFP | −33.8 dB (≈2%) |
+| bipolar (E-field) | −25.5 dB (≈5%) |
+
+The bipolar difference is larger because the spatial derivative boosts content that differs between neighbouring
+sites, which is where the aliased spike energy sits.
+
+## Impact on the ephys-atlas features
+
+Features were computed with ibleatools `compute_features_from_raw` (`lf` and `csd` families) on the 25 s snippet, as
+in the atlas pipeline. To size the change, each difference is expressed in units of the across-channel standard
+deviation and compared with the difference between two snippets of the same recording.
+
+![Depth profiles of the LF features (top) and BPR features (bottom). Orange: before the fix. Blue dashed: after.
+Grey: after the fix, other snippet (t=1200 s). Each title gives the median change, in across-channel SD, for the fix
+and for the snippet-to-snippet difference.](figures/np2_lfp_antialias_features_depth_lf_bpr.png)
+
+![Median change per feature, in across-channel SD. Orange: the fix. Grey: snippet to snippet.](figures/np2_lfp_antialias_features.png){width=70%}
+
+| features | fix | snippet to snippet |
+|---|--:|--:|
+| LFP RMS and band powers | 0.001–0.004 SD | 0.06–0.22 SD |
+| aperiodic fit and residual theta | 0.013–0.036 SD | 0.64–0.76 SD |
+| BPR | 0.004–0.014 SD | 0.17–0.62 SD |
+| CSD (most affected) | 0.04–0.055 SD | 0.44–0.68 SD |
+
+No feature shifts systematically, and the depth profiles before and after overlap. In relative terms, `rms_lf`
+changes by 0.08% (median), 1.3% at most.
+
+## Recommendation
+
+- **Atlas features and lfpack (250 Hz):** the fix makes no meaningful difference. Re-run the NP2 LF extraction when
+  convenient, with no urgency.
+- **2.5 kHz `lf.cbin` above about 300 Hz** (upper ripple band, high-gamma, MUA in the LF): affected. Use the AP band
+  or wait for the re-extracted LF.
+
+**Caveats:** one NP2.4 shank in hippocampus, one 25 s snippet plus a second one as a yardstick. A single-shank NP2.1
+recording, such as KS111 from cortexlab, would be the natural second check.
+
+## Reproduce
+
+The scripts are in `scripts/`. Data goes to `artifacts/` (189 MB, git-ignored), and figures are saved to
+`~/Documents/figures`.
+
+| script | does |
+|---|---|
+| `extract.py <pid> <t0>` | streams 25 s of raw AP and re-extracts the LF with both filters; reads the registered LF |
+| `features.py <npz>` | ibleatools `lf` and `csd` features for both versions, with brain regions |
+| `figures.py` | filter and spectra figure, and effect-size figure |
+| `features_depth.py` | depth profiles of the LF and BPR features |
+| `lfpack_preproc.py [--show] [--bpr-only] [--upsample 3] [--bandpass]` | lfpack pre-processing, bipolar referencing, viewephys windows |
+| `snapshots.py` | viewephys snapshots of the full-band LF |
