@@ -110,20 +110,132 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script>
 
   window.document.addEventListener("DOMContentLoaded", function (_event) {
-    const listingTargetEl = window.document.querySelector('#listing-listing .list');
+    const listingTargetEl = window.document.querySelector('#listing-lfp .list');
     if (!listingTargetEl) {
       // No listing discovered, do not attach.
       return; 
     }
 
     const options = {
-      valueNames: ['listing-date','listing-title','listing-description','listing-categories','listing-reading-time',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      valueNames: ['listing-date','listing-title','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
       
-      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description","listing-categories"],
+      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
-    window['quarto-listings']['listing-listing'] = new List('listing-listing', options);
+    window['quarto-listings']['listing-lfp'] = new List('listing-lfp', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-ap .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-date','listing-title','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      
+      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-ap'] = new List('listing-ap', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-qc .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-date','listing-title','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      
+      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-qc'] = new List('listing-qc', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-atlas .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-date','listing-title','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      
+      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-atlas'] = new List('listing-atlas', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-decoding .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-date','listing-title','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      
+      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-decoding'] = new List('listing-decoding', options);
 
     if (window['quarto-listing-loaded']) {
       window['quarto-listing-loaded']();
@@ -231,8 +343,18 @@ window.Quarto = {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(17)</span></div><div class="category" data-category="QUdFQQ==">AGEA <span class="quarto-category-count">(2)</span></div><div class="category" data-category="QWxsZW4tYXRsYXM=">Allen-atlas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW5hdG9teQ==">anatomy <span class="quarto-category-count">(3)</span></div><div class="category" data-category="YnJhaW4td2lkZS1tYXA=">brain-wide-map <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2xhc3NpZmljYXRpb24=">classification <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y29tcHJlc3Npb24=">compression <span class="quarto-category-count">(2)</span></div><div class="category" data-category="Q1NE">CSD <span class="quarto-category-count">(3)</span></div><div class="category" data-category="ZGFydHNvcnQ=">dartsort <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGVjb2Rpbmc=">decoding <span class="quarto-category-count">(3)</span></div><div class="category" data-category="ZGVub2lzaW5n">denoising <span class="quarto-category-count">(3)</span></div><div class="category" data-category="ZWxlY3Ryb3BoeXNpb2xvZ3k=">electrophysiology <span class="quarto-category-count">(9)</span></div><div class="category" data-category="ZW5jb2Rpbmc=">encoding <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZW5jb2Rpbmctdm9sdW1l">encoding-volume <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXBoeXMtYXRsYXM=">ephys-atlas <span class="quarto-category-count">(5)</span></div><div class="category" data-category="ZXZvbHV0aW9u">evolution <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z2VuZS1leHByZXNzaW9u">gene-expression <span class="quarto-category-count">(2)</span></div><div class="category" data-category="Z2Vub21pY3M=">genomics <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aWJsLWJlbmNobWFyaw==">ibl-benchmark <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bGFuZG1hcmtz">landmarks <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TEZQ">LFP <span class="quarto-category-count">(6)</span></div><div class="category" data-category="bGZw">lfp <span class="quarto-category-count">(2)</span></div><div class="category" data-category="TmV1cm9waXhlbHM=">Neuropixels <span class="quarto-category-count">(8)</span></div><div class="category" data-category="bmV1cm9waXhlbHM=">neuropixels <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bmV1cm9zY2llbmNl">neuroscience <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TlAy">NP2 <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cGh5bG9zdHJhdGlncmFwaHk=">phylostratigraphy <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UUM=">QC <span class="quarto-category-count">(3)</span></div><div class="category" data-category="c2lnbmFsLXByb2Nlc3Npbmc=">signal-processing <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c3Bpa2VnbHg=">spikeglx <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c3luY2hyb25pemF0aW9u">synchronization <span class="quarto-category-count">(2)</span></div><div class="category" data-category="dHMx">ts1 <span class="quarto-category-count">(1)</span></div><div class="category" data-category="d2F2ZWZvcm1z">waveforms <span class="quarto-category-count">(1)</span></div></div></div>
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#lfp-denoising-compression-lfpack-and-csd" id="toc-lfp-denoising-compression-lfpack-and-csd" class="nav-link active" data-scroll-target="#lfp-denoising-compression-lfpack-and-csd">LFP: denoising, compression (lfpack) and CSD</a></li>
+  <li><a href="#ap-band-and-waveforms" id="toc-ap-band-and-waveforms" class="nav-link" data-scroll-target="#ap-band-and-waveforms">AP band and waveforms</a></li>
+  <li><a href="#acquisition-and-data-qc" id="toc-acquisition-and-data-qc" class="nav-link" data-scroll-target="#acquisition-and-data-qc">Acquisition and data QC</a></li>
+  <li><a href="#ephys-atlas-anatomy-and-gene-expression" id="toc-ephys-atlas-anatomy-and-gene-expression" class="nav-link" data-scroll-target="#ephys-atlas-anatomy-and-gene-expression">Ephys atlas, anatomy and gene expression</a></li>
+  <li><a href="#encoding-decoding-and-modelling" id="toc-encoding-decoding-and-modelling" class="nav-link" data-scroll-target="#encoding-decoding-and-modelling">Encoding, decoding and modelling</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
 <main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
 
@@ -240,35 +362,261 @@ window.Quarto = {
 
 
 
+<section id="lfp-denoising-compression-lfpack-and-csd" class="level2">
+<h2 class="anchored" data-anchor-id="lfp-denoising-compression-lfpack-and-csd">LFP: denoising, compression (lfpack) and CSD</h2>
+<div id="listing-lfp" class="quarto-listing quarto-listing-container-grid">
+<div class="list grid quarto-listing-cols-3">
+<div class="g-col-1" data-index="0" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNkcmlmdCUyQ0RSRURHRSUyQ2xmcGFjayUyQ05ldXJvcGl4ZWxz" data-listing-date-sort="1797379200000" data-listing-file-modified-sort="1797428517876" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1711">
+<a href="./analyses/2026-12-lfp-drift/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Can We Track and Correct LFP Drift from lfpack? Direct DREDGE-LFP vs.&nbsp;Spatial-Codec Drift Estimation
+</h5>
+<div class="listing-categories">
 
+<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
 
+<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
 
-<!-- -->
+<div class="listing-category" onclick="window.quartoListingCategory('ZHJpZnQ='); return false;">drift</div>
 
+<div class="listing-category" onclick="window.quartoListingCategory('RFJFREdF'); return false;">DREDGE</div>
 
-<div class="quarto-listing quarto-listing-container-grid" id="listing-listing">
-<div class="listing-actions-group">
-   <div class="input-group input-group-sm quarto-listing-sort">
-    <span class="input-group-text"><i class="bi bi-sort-down"></i></span>
-    <select id="listing-listing-sort" class="form-select" aria-label="Order By" onchange="window['quarto-listings']['listing-listing'].sort(this.options[this.selectedIndex].value, { order: this.options[this.selectedIndex].getAttribute('data-direction')})">
-      <option value="" disabled="" selected="" hidden="">Order By</option>
-      <option value="index" data-direction="asc">Default</option>
-      <option value="listing-title" data-direction="asc">
-        Title
-      </option>
-      <option value="listing-date-sort" data-direction="asc">
-        Date - Oldest
-      </option>
-      <option value="listing-date-sort" data-direction="desc">
-        Date - Newest
-      </option>
-    </select>
-  </div>
-    <div class="input-group input-group-sm quarto-listing-filter">
-      <span class="input-group-text"><i class="bi bi-search"></i></span>
-      <input type="text" class="search form-control" placeholder="Filter">
-    </div>
+<div class="listing-category" onclick="window.quartoListingCategory('bGZwYWNr'); return false;">lfpack</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
+
 </div>
+<div class="card-text listing-description delink">
+<p>Across the 11 IBL benchmark insertions, probe drift reaches 34–70 µm median (77–176 µm local) and shifts LFP depth profiles. Direct DREDGE on decompressed LFP fails (r =…</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+Dec 16, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="1" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNDU0QlMkNjb21wcmVzc2lvbiUyQ05ldXJvcGl4ZWxz" data-listing-date-sort="1791586800000" data-listing-file-modified-sort="1791651869711" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1658">
+<a href="./analyses/2026-10-lfpack-v05/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+lfpack v05: Cadzow without window seams
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('Q1NE'); return false;">CSD</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('Y29tcHJlc3Npb24='); return false;">compression</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>lfpack v05 runs Cadzow on the full grid with Gavish-Donoho shrinkage and leaves the bad channels to it (ibl-neuropixel 1.14.0, lfpack#22). Sizes per tier are stable…</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+Oct 10, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="2" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNDU0QlMkNOZXVyb3BpeGVscyUyQ2Rlbm9pc2luZw==" data-listing-date-sort="1791500400000" data-listing-file-modified-sort="1791711291366" data-listing-date-modified-sort="1791673200000" data-listing-reading-time-sort="5" data-listing-word-count-sort="827">
+<a href="./analyses/2026-10-cadzow-seams/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Cadzow window seams in the CSD
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('Q1NE'); return false;">CSD</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZGVub2lzaW5n'); return false;">denoising</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>The lfpack Cadzow denoiser left horizontal seams in the CSD at its window boundaries, and a line at each bad channel. Both are fixed in ibl-neuropixel 1.14.0.</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+Oct 9, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="3" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNDU0QlMkNOZXVyb3BpeGVscw==" data-listing-date-sort="1791500400000" data-listing-file-modified-sort="1791653262166" data-listing-date-modified-sort="1791586800000" data-listing-reading-time-sort="4" data-listing-word-count-sort="745">
+<a href="./analyses/2026-10-csd/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Cadzow denoising through LFP, bipolar and CSD
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('Q1NE'); return false;">CSD</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>The 11 lfpack benchmark insertions through the lfpack v05 production pipeline, before and after Cadzow, as LFP, bipolar re-referencing and current source density.</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+Oct 9, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="4" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNjb21wcmVzc2lvbiUyQ05ldXJvcGl4ZWxzJTJDZGVjb2Rpbmc=" data-listing-date-sort="1780959600000" data-listing-file-modified-sort="1791737103375" data-listing-date-modified-sort="1790895600000" data-listing-reading-time-sort="23" data-listing-word-count-sort="4599">
+<a href="./analyses/2026-06-lfp-compression-svd/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+lfpack v04: Compressing Neuropixels LFP
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('Y29tcHJlc3Npb24='); return false;">compression</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZGVjb2Rpbmc='); return false;">decoding</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>A denoise, SVD and wavelet-packet codec that shrinks brain-wide Neuropixels LFP to 0.8–3.1 % of its float32 size, with format 2, a shared spatial basis and three α tiers…</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+Jun 9, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="5" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNkZW5vaXNpbmclMkNOZXVyb3BpeGVscw==" data-listing-date-sort="1779058800000" data-listing-file-modified-sort="1779796288762" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="409">
+<a href="./analyses/2026-05-lfp/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Multi-Channel LFP Denoising: NP1 vs NP2
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZGVub2lzaW5n'); return false;">denoising</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>Evaluating geometry-aware denoising strategies for Neuropixels LFP recordings using cross-probe cross-correlation on CSD-transformed signals.</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+May 18, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+</div>
+</section>
+<section id="ap-band-and-waveforms" class="level2">
+<h2 class="anchored" data-anchor-id="ap-band-and-waveforms">AP band and waveforms</h2>
+<div id="listing-ap" class="quarto-listing quarto-listing-container-grid">
+<div class="list grid quarto-listing-cols-3">
+<div class="g-col-1" data-index="0" data-categories="ZXBoeXMtYXRsYXMlMkN3YXZlZm9ybXMlMkNkYXJ0c29ydA==" data-listing-date-sort="1789686000000" data-listing-file-modified-sort="1789765624510" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1056">
+<a href="./analyses/2026-09-multichannel-waveform-features/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Multi-channel waveform features: spatial spread and slowness
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZXBoeXMtYXRsYXM='); return false;">ephys-atlas</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('d2F2ZWZvcm1z'); return false;">waveforms</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZGFydHNvcnQ='); return false;">dartsort</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>Two new ephys-atlas waveform features for ibleatools#123 — amplitude-weighted spatial spread and a signed, cross-correlation-based apparent-velocity (slowness) estimate —…</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+Sep 18, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="1" data-categories="c2lnbmFsLXByb2Nlc3NpbmclMkNuZXVyb3NjaWVuY2U=" data-listing-date-sort="1779231600000" data-listing-file-modified-sort="1779458275085" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="925">
+<a href="./analyses/2026-05-car-rms/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+RMS bias from Common Average Referencing
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('c2lnbmFsLXByb2Nlc3Npbmc='); return false;">signal-processing</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('bmV1cm9zY2llbmNl'); return false;">neuroscience</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>CAR on spatially correlated channels produces a U-shaped per-channel RMS profile. We derive the closed-form expression and verify it against synthetic data.</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+May 20, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+</div>
+</section>
+<section id="acquisition-and-data-qc" class="level2">
+<h2 class="anchored" data-anchor-id="acquisition-and-data-qc">Acquisition and data QC</h2>
+<div id="listing-qc" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-3">
 <div class="g-col-1" data-index="0" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNOZXVyb3BpeGVscyUyQ05QMiUyQ1FDJTJDZXBoeXMtYXRsYXM=" data-listing-date-sort="1795046400000" data-listing-file-modified-sort="1795086980390" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="892">
 <a href="./analyses/2026-11-np2-lfp-antialias/index.html" class="quarto-grid-link">
@@ -277,7 +625,6 @@ window.Quarto = {
 <h5 class="no-anchor card-title listing-title">
 NP2 LFP Anti-Aliasing Bug
 </h5>
-<div class="listing-reading-time card-text text-muted">5 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
@@ -311,7 +658,6 @@ Nov 19, 2026
 <h5 class="no-anchor card-title listing-title">
 SpikeGLX Synchronisation Issue
 </h5>
-<div class="listing-reading-time card-text text-muted">21 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
@@ -336,136 +682,50 @@ Nov 10, 2026
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="2" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNDU0QlMkNjb21wcmVzc2lvbiUyQ05ldXJvcGl4ZWxz" data-listing-date-sort="1791586800000" data-listing-file-modified-sort="1791651869711" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1658">
-<a href="./analyses/2026-10-lfpack-v05/index.html" class="quarto-grid-link">
+<div class="g-col-1" data-index="2" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNzeW5jaHJvbml6YXRpb24lMkNRQyUyQ05ldXJvcGl4ZWxz" data-listing-date-sort="1787180400000" data-listing-file-modified-sort="1787491194994" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="2923">
+<a href="./analyses/2026-08-lfpack-sync-issues/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
-lfpack v05: Cadzow without window seams
+lfpack Sync Residual Audit
 </h5>
-<div class="listing-reading-time card-text text-muted">9 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
+<div class="listing-category" onclick="window.quartoListingCategory('c3luY2hyb25pemF0aW9u'); return false;">synchronization</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('Q1NE'); return false;">CSD</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('Y29tcHJlc3Npb24='); return false;">compression</div>
+<div class="listing-category" onclick="window.quartoListingCategory('UUM='); return false;">QC</div>
 
 <div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
 
 </div>
 <div class="card-text listing-description delink">
-<p>lfpack v05 runs Cadzow on the full grid with Gavish-Donoho shrinkage and leaves the bad channels to it (ibl-neuropixel 1.14.0, lfpack#22). Sizes per tier are stable…</p>
+<p>Re-derivation and classification of raw-pulse sync defects across 20 probes flagged in lfpack#8, with per-probe extraction-time residual plots.</p>
 </div>
 <div class="card-attribution card-text-small end">
 <div class="listing-date">
-Oct 10, 2026
+Aug 20, 2026
 </div>
 </div>
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="3" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNDU0QlMkNOZXVyb3BpeGVscw==" data-listing-date-sort="1791500400000" data-listing-file-modified-sort="1791653262166" data-listing-date-modified-sort="1791586800000" data-listing-reading-time-sort="4" data-listing-word-count-sort="745">
-<a href="./analyses/2026-10-csd/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-Cadzow denoising through LFP, bipolar and CSD
-</h5>
-<div class="listing-reading-time card-text text-muted">4 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('Q1NE'); return false;">CSD</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
-
 </div>
-<div class="card-text listing-description delink">
-<p>The 11 lfpack benchmark insertions through the lfpack v05 production pipeline, before and after Cadzow, as LFP, bipolar re-referencing and current source density.</p>
+<div class="listing-no-matching d-none">No matching items</div>
 </div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-Oct 9, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="4" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNDU0QlMkNOZXVyb3BpeGVscyUyQ2Rlbm9pc2luZw==" data-listing-date-sort="1791500400000" data-listing-file-modified-sort="1791711291366" data-listing-date-modified-sort="1791673200000" data-listing-reading-time-sort="5" data-listing-word-count-sort="827">
-<a href="./analyses/2026-10-cadzow-seams/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-Cadzow window seams in the CSD
-</h5>
-<div class="listing-reading-time card-text text-muted">5 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('Q1NE'); return false;">CSD</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZGVub2lzaW5n'); return false;">denoising</div>
-
-</div>
-<div class="card-text listing-description delink">
-<p>The lfpack Cadzow denoiser left horizontal seams in the CSD at its window boundaries, and a line at each bad channel. Both are fixed in ibl-neuropixel 1.14.0.</p>
-</div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-Oct 9, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="5" data-categories="ZXBoeXMtYXRsYXMlMkN3YXZlZm9ybXMlMkNkYXJ0c29ydA==" data-listing-date-sort="1789686000000" data-listing-file-modified-sort="1789765624510" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1056">
-<a href="./analyses/2026-09-multichannel-waveform-features/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-Multi-channel waveform features: spatial spread and slowness
-</h5>
-<div class="listing-reading-time card-text text-muted">6 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZXBoeXMtYXRsYXM='); return false;">ephys-atlas</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('d2F2ZWZvcm1z'); return false;">waveforms</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZGFydHNvcnQ='); return false;">dartsort</div>
-
-</div>
-<div class="card-text listing-description delink">
-<p>Two new ephys-atlas waveform features for ibleatools#123 — amplitude-weighted spatial spread and a signed, cross-correlation-based apparent-velocity (slowness) estimate —…</p>
-</div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-Sep 18, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="6" data-categories="ZXBoeXMtYXRsYXMlMkNkZW5vaXNpbmc=" data-listing-date-sort="1789340400000" data-listing-file-modified-sort="1789397496046" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="511">
+</section>
+<section id="ephys-atlas-anatomy-and-gene-expression" class="level2">
+<h2 class="anchored" data-anchor-id="ephys-atlas-anatomy-and-gene-expression">Ephys atlas, anatomy and gene expression</h2>
+<div id="listing-atlas" class="quarto-listing quarto-listing-container-grid">
+<div class="list grid quarto-listing-cols-3">
+<div class="g-col-1" data-index="0" data-categories="ZXBoeXMtYXRsYXMlMkNkZW5vaXNpbmc=" data-listing-date-sort="1789340400000" data-listing-file-modified-sort="1789397496046" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="511">
 <a href="./analyses/2026-09-tv-denoise-fac-bracket/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
 Bracketing the TV-denoise factor per feature group
 </h5>
-<div class="listing-reading-time card-text text-muted">3 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZXBoeXMtYXRsYXM='); return false;">ephys-atlas</div>
@@ -484,14 +744,13 @@ Sep 14, 2026
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="7" data-categories="ZXBoeXMtYXRsYXMlMkNhbmF0b215JTJDZW5jb2Rpbmctdm9sdW1l" data-listing-date-sort="1788994800000" data-listing-file-modified-sort="1789650498838" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1656">
+<div class="g-col-1" data-index="1" data-categories="ZXBoeXMtYXRsYXMlMkNhbmF0b215JTJDZW5jb2Rpbmctdm9sdW1l" data-listing-date-sort="1788994800000" data-listing-file-modified-sort="1789650498838" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1656">
 <a href="./analyses/2026-09-region-distinctiveness/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
 Region Distinctiveness
 </h5>
-<div class="listing-reading-time card-text text-muted">9 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZXBoeXMtYXRsYXM='); return false;">ephys-atlas</div>
@@ -512,44 +771,13 @@ Sep 10, 2026
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="8" data-categories="aWJsLWJlbmNobWFyayUyQ2xmcCUyQ3RzMSUyQ2RlY29kaW5n" data-listing-date-sort="1788390000000" data-listing-file-modified-sort="1788435318662" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1229">
-<a href="./analyses/2026-09-ts1-lfp-baseline/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-TS1 LFP Baseline
-</h5>
-<div class="listing-reading-time card-text text-muted">7 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('aWJsLWJlbmNobWFyaw=='); return false;">ibl-benchmark</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('bGZw'); return false;">lfp</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('dHMx'); return false;">ts1</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZGVjb2Rpbmc='); return false;">decoding</div>
-
-</div>
-<div class="card-text listing-description delink">
-<p>First LFP-modality baseline for the ibl-benchmark TS1 suite: pipeline, bugs found, and the final 29-session results.</p>
-</div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-Sep 3, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="9" data-categories="Z2Vub21pY3MlMkNnZW5lLWV4cHJlc3Npb24lMkNBR0VBJTJDZGVjb2RpbmclMkNhbmF0b215" data-listing-date-sort="1788130800000" data-listing-file-modified-sort="1788187665796" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="486">
+<div class="g-col-1" data-index="2" data-categories="Z2Vub21pY3MlMkNnZW5lLWV4cHJlc3Npb24lMkNBR0VBJTJDZGVjb2RpbmclMkNhbmF0b215" data-listing-date-sort="1788130800000" data-listing-file-modified-sort="1788187665796" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="486">
 <a href="./analyses/2026-08-agea-25um-decoding/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
 25um Gene-Expression Atlas: Region-Decoding Baseline
 </h5>
-<div class="listing-reading-time card-text text-muted">3 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('Z2Vub21pY3M='); return false;">genomics</div>
@@ -574,14 +802,13 @@ Aug 31, 2026
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="10" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNlcGh5cy1hdGxhcyUyQ2FuYXRvbXklMkNsYW5kbWFya3MlMkNjbGFzc2lmaWNhdGlvbg==" data-listing-date-sort="1787180400000" data-listing-file-modified-sort="1789737473739" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1870">
+<div class="g-col-1" data-index="3" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNlcGh5cy1hdGxhcyUyQ2FuYXRvbXklMkNsYW5kbWFya3MlMkNjbGFzc2lmaWNhdGlvbg==" data-listing-date-sort="1787180400000" data-listing-file-modified-sort="1789737473739" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1870">
 <a href="./analyses/2026-05-EA-boundaries/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
 Ephys-Atlas Region Boundary Landmarks
 </h5>
-<div class="listing-reading-time card-text text-muted">10 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
@@ -606,132 +833,13 @@ Aug 20, 2026
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="11" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNzeW5jaHJvbml6YXRpb24lMkNRQyUyQ05ldXJvcGl4ZWxz" data-listing-date-sort="1787180400000" data-listing-file-modified-sort="1787491194994" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="2923">
-<a href="./analyses/2026-08-lfpack-sync-issues/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-lfpack Sync Residual Audit
-</h5>
-<div class="listing-reading-time card-text text-muted">15 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('c3luY2hyb25pemF0aW9u'); return false;">synchronization</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('UUM='); return false;">QC</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
-
-</div>
-<div class="card-text listing-description delink">
-<p>Re-derivation and classification of raw-pulse sync defects across 20 probes flagged in lfpack#8, with per-probe extraction-time residual plots.</p>
-</div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-Aug 20, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="12" data-categories="bGZwJTJDZW5jb2RpbmclMkNicmFpbi13aWRlLW1hcCUyQ25ldXJvcGl4ZWxz" data-listing-date-sort="1783119600000" data-listing-file-modified-sort="1785095912030" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3606">
-<a href="./analyses/2026-07-lfp-encoders/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-Lagged encoding of LFP from task and behaviour
-</h5>
-<div class="listing-reading-time card-text text-muted">19 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('bGZw'); return false;">lfp</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZW5jb2Rpbmc='); return false;">encoding</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('YnJhaW4td2lkZS1tYXA='); return false;">brain-wide-map</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('bmV1cm9waXhlbHM='); return false;">neuropixels</div>
-
-</div>
-<div class="card-text listing-description delink">
-<p>A Tikhonov-regularised FIR model predicting brain-wide-map LFP from stimulus, choice, feedback and continuous behaviour — raw voltage vs band-power envelopes.</p>
-</div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-Jul 4, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="13" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNjb21wcmVzc2lvbiUyQ05ldXJvcGl4ZWxzJTJDZGVjb2Rpbmc=" data-listing-date-sort="1780959600000" data-listing-file-modified-sort="1791737103375" data-listing-date-modified-sort="1790895600000" data-listing-reading-time-sort="23" data-listing-word-count-sort="4599">
-<a href="./analyses/2026-06-lfp-compression-svd/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-lfpack v04: Compressing Neuropixels LFP
-</h5>
-<div class="listing-reading-time card-text text-muted">23 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('Y29tcHJlc3Npb24='); return false;">compression</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZGVjb2Rpbmc='); return false;">decoding</div>
-
-</div>
-<div class="card-text listing-description delink">
-<p>A denoise, SVD and wavelet-packet codec that shrinks brain-wide Neuropixels LFP to 0.8–3.1 % of its float32 size, with format 2, a shared spatial basis and three α tiers…</p>
-</div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-Jun 9, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="14" data-categories="c2lnbmFsLXByb2Nlc3NpbmclMkNuZXVyb3NjaWVuY2U=" data-listing-date-sort="1779231600000" data-listing-file-modified-sort="1779458275085" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="925">
-<a href="./analyses/2026-05-car-rms/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
-<div class="card-body post-contents">
-<h5 class="no-anchor card-title listing-title">
-RMS bias from Common Average Referencing
-</h5>
-<div class="listing-reading-time card-text text-muted">5 min</div>
-<div class="listing-categories">
-
-<div class="listing-category" onclick="window.quartoListingCategory('c2lnbmFsLXByb2Nlc3Npbmc='); return false;">signal-processing</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('bmV1cm9zY2llbmNl'); return false;">neuroscience</div>
-
-</div>
-<div class="card-text listing-description delink">
-<p>CAR on spatially correlated channels produces a U-shaped per-channel RMS profile. We derive the closed-form expression and verify it against synthetic data.</p>
-</div>
-<div class="card-attribution card-text-small end">
-<div class="listing-date">
-May 20, 2026
-</div>
-</div>
-</div>
-</div></a>
-</div>
-<div class="g-col-1" data-index="15" data-categories="Z2VuZS1leHByZXNzaW9uJTJDcGh5bG9zdHJhdGlncmFwaHklMkNBR0VBJTJDZXZvbHV0aW9uJTJDQWxsZW4tYXRsYXM=" data-listing-date-sort="1779231600000" data-listing-file-modified-sort="1790071520973" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="522">
+<div class="g-col-1" data-index="4" data-categories="Z2VuZS1leHByZXNzaW9uJTJDcGh5bG9zdHJhdGlncmFwaHklMkNBR0VBJTJDZXZvbHV0aW9uJTJDQWxsZW4tYXRsYXM=" data-listing-date-sort="1779231600000" data-listing-file-modified-sort="1790071520973" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="522">
 <a href="./analyses/2026-05-phylostratigraphy/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
 Phylostratigraphy of Mouse Brain Gene Expression
 </h5>
-<div class="listing-reading-time card-text text-muted">3 min</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('Z2VuZS1leHByZXNzaW9u'); return false;">gene-expression</div>
@@ -756,31 +864,67 @@ May 20, 2026
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="16" data-categories="ZWxlY3Ryb3BoeXNpb2xvZ3klMkNMRlAlMkNkZW5vaXNpbmclMkNOZXVyb3BpeGVscw==" data-listing-date-sort="1779058800000" data-listing-file-modified-sort="1779796288762" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="409">
-<a href="./analyses/2026-05-lfp/index.html" class="quarto-grid-link">
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+</div>
+</section>
+<section id="encoding-decoding-and-modelling" class="level2">
+<h2 class="anchored" data-anchor-id="encoding-decoding-and-modelling">Encoding, decoding and modelling</h2>
+<div id="listing-decoding" class="quarto-listing quarto-listing-container-grid">
+<div class="list grid quarto-listing-cols-3">
+<div class="g-col-1" data-index="0" data-categories="aWJsLWJlbmNobWFyayUyQ2xmcCUyQ3RzMSUyQ2RlY29kaW5n" data-listing-date-sort="1788390000000" data-listing-file-modified-sort="1788435318662" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1229">
+<a href="./analyses/2026-09-ts1-lfp-baseline/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
-Multi-Channel LFP Denoising: NP1 vs NP2
+TS1 LFP Baseline
 </h5>
-<div class="listing-reading-time card-text text-muted">3 min</div>
 <div class="listing-categories">
 
-<div class="listing-category" onclick="window.quartoListingCategory('ZWxlY3Ryb3BoeXNpb2xvZ3k='); return false;">electrophysiology</div>
+<div class="listing-category" onclick="window.quartoListingCategory('aWJsLWJlbmNobWFyaw=='); return false;">ibl-benchmark</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('TEZQ'); return false;">LFP</div>
+<div class="listing-category" onclick="window.quartoListingCategory('bGZw'); return false;">lfp</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('ZGVub2lzaW5n'); return false;">denoising</div>
+<div class="listing-category" onclick="window.quartoListingCategory('dHMx'); return false;">ts1</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('TmV1cm9waXhlbHM='); return false;">Neuropixels</div>
+<div class="listing-category" onclick="window.quartoListingCategory('ZGVjb2Rpbmc='); return false;">decoding</div>
 
 </div>
 <div class="card-text listing-description delink">
-<p>Evaluating geometry-aware denoising strategies for Neuropixels LFP recordings using cross-probe cross-correlation on CSD-transformed signals.</p>
+<p>First LFP-modality baseline for the ibl-benchmark TS1 suite: pipeline, bugs found, and the final 29-session results.</p>
 </div>
 <div class="card-attribution card-text-small end">
 <div class="listing-date">
-May 18, 2026
+Sep 3, 2026
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="1" data-categories="bGZwJTJDZW5jb2RpbmclMkNicmFpbi13aWRlLW1hcCUyQ25ldXJvcGl4ZWxz" data-listing-date-sort="1783119600000" data-listing-file-modified-sort="1785095912030" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3606">
+<a href="./analyses/2026-07-lfp-encoders/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Lagged encoding of LFP from task and behaviour
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('bGZw'); return false;">lfp</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZW5jb2Rpbmc='); return false;">encoding</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('YnJhaW4td2lkZS1tYXA='); return false;">brain-wide-map</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('bmV1cm9waXhlbHM='); return false;">neuropixels</div>
+
+</div>
+<div class="card-text listing-description delink">
+<p>A Tikhonov-regularised FIR model predicting brain-wide-map LFP from stimulus, choice, feedback and continuous behaviour — raw voltage vs band-power envelopes.</p>
+</div>
+<div class="card-attribution card-text-small end">
+<div class="listing-date">
+Jul 4, 2026
 </div>
 </div>
 </div>
@@ -788,7 +932,15 @@ May 18, 2026
 </div>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
-</div></main> <!-- /main -->
+</div>
+
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1244,16 +1396,81 @@ May 18, 2026
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Analysis Hub"</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "A collection of data analyses and reports"</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">listing:</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  contents: analyses</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">  type: grid</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">  sort: "date desc"</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">  categories: true</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">  sort-ui: true</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">  filter-ui: true</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">  fields: [date, title, description, categories, reading-time]</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="an">page-layout:</span><span class="co"> full</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="an">title-block-banner:</span><span class="co"> true</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - id: lfp</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">    contents:</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-05-lfp/index.qmd</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-06-lfp-compression-svd/index.qmd</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-10-cadzow-seams/index.qmd</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-10-csd/index.qmd</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-10-lfpack-v05/index.qmd</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-12-lfp-drift/index.qmd</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">    type: grid</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">    sort: "date desc"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">    fields: [date, title, description, categories]</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">  - id: ap</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">    contents:</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-05-car-rms/index.qmd</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-09-multichannel-waveform-features/index.qmd</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">    type: grid</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co">    sort: "date desc"</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co">    fields: [date, title, description, categories]</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co">  - id: qc</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">    contents:</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-08-lfpack-sync-issues/index.qmd</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-11-probe-sync-lag/index.qmd</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-11-np2-lfp-antialias/index.qmd</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co">    type: grid</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co">    sort: "date desc"</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co">    fields: [date, title, description, categories]</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co">  - id: atlas</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co">    contents:</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-05-EA-boundaries/index.qmd</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-05-phylostratigraphy/index.qmd</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-08-agea-25um-decoding/index.qmd</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-09-region-distinctiveness/index.qmd</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-09-tv-denoise-fac-bracket/index.qmd</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co">    type: grid</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="co">    sort: "date desc"</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="co">    fields: [date, title, description, categories]</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co">  - id: decoding</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co">    contents:</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-07-lfp-encoders/index.qmd</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-09-ts1-lfp-baseline/index.qmd</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-11-repeated-site-decoding-power/index.qmd</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="co">      - analyses/2026-11-nn-mouse-prior/index.qmd</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="co">    type: grid</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="co">    sort: "date desc"</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="co">    fields: [date, title, description, categories]</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="an">page-layout:</span><span class="co"> full</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="an">title-block-banner:</span><span class="co"> true</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="an">toc-depth:</span><span class="co"> 2</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## LFP: denoising, compression (lfpack) and CSD</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>::: {#lfp}</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## AP band and waveforms</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>::: {#ap}</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="fu">## Acquisition and data QC</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>::: {#qc}</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="fu">## Ephys atlas, anatomy and gene expression</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>::: {#atlas}</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## Encoding, decoding and modelling</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>::: {#decoding}</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

@@ -1,0 +1,119 @@
+---
+title: "Can We Track and Correct LFP Drift from lfpack? Direct DREDGE-LFP vs. Spatial-Codec Drift Estimation"
+description: "Across the 11 IBL benchmark insertions, probe drift reaches 34–70 µm median (77–176 µm local) and shifts LFP depth profiles. Direct DREDGE on decompressed LFP fails (r = 0.05–0.15, 39–75 µm RMSE), whereas global DREDGE on lfpack's spatial SVD factors alone (zero wavelet decompression, 0.25 s) recovers ONE AP drift to 4.2 µm median RMSE (r = 0.92–0.97 on high-drift sessions). Interpolating LFP by −drift.um reduces temporal LFP variance by up to 35%."
+date: "2026-12-16"
+author: "Olivier Winter"
+categories: [electrophysiology, LFP, drift, DREDGE, lfpack, Neuropixels]
+---
+
+## Summary
+
+To answer whether probe drift in IBL recordings is large enough to affect LFP predictions — and whether precomputed AP drift estimates can correct it by spatial interpolation — we compared precomputed ONE AP drift (`alf/{pname}/pykilosort/#2024-05-06#/drift.um`) against two LFP drift estimators from the **lfpack v05 fine BWM archive** (`lf_compressed_v05_a2p5_fine_all_bwm.h5`) across all **11 IBL benchmark insertions** (`BENCHMARKS.py`):
+
+1. **Direct DREDGE-LFP (`dredge.register_online_lfp`)** on decompressed LFP waveforms (raw 10 Hz voltage and 40 µm same-column bipolar voltage).
+2. **`lfpack` spatial codec only** (zero wavelet-packet decompression, **0.25 s/insertion**): exact 40 µm same-column bipolar log-RMS extracted from `U_scaled` alone, spatially band-passed (DoG 20–200 µm) and solved globally with DREDGE (rigid and non-rigid).
+
+**Key takeaways:**
+
+- **Drift measurably shifts LFP on high-drift sessions.** Three of 11 insertions show 34–69 µm probe-median drift (`1e104bf4`, `6638cfb3`, `eebcaf65`), and two more show 103–176 µm local non-rigid drift (`749cb2b7`, `d7ec0892`) — 2 to 5+ Neuropixels rows.
+- **LFP and AP drift co-move micron-for-micron, and `y_query = y - drift.um` interpolation fixes it.** Warping LFP profiles by **`−drift.um`** cuts temporal LFP variance on **10/11 insertions** (up to **+35.1%** on `6638cfb3` and **+17.8%** on `eebcaf65`).
+- **Direct `dredge.register_online_lfp` fails on 1-hour IBL LFP** (median `r = +0.05–0.15`, `RMSE = 39–75 µm`), whereas **`lfpack`'s spatial codec alone** recovers ONE AP drift to **`4.2 µm` median RMSE** (`r = +0.92, +0.97, +0.93` on the three `>30 µm` insertions; `2D r = +0.85–0.90` non-rigid) with **zero wavelet decompression**.
+
+![**Figure 1.** Summary across all 11 benchmark insertions ordered clockwise by AP drift amplitude (`69 µm` → `3 µm`). **A.** True ONE AP median absolute drift (`median |drift − median|`) for probe-median (solid) and all-depth 2D (dashed) relative to the `4.2 µm` spatial-codec RMSE floor (dotted orange) — showing which insertions carry real drift signal. **B.** Pearson correlation vs. ONE AP drift (dotted circle = `0`). **C.** Tracking RMSE on a log radial scale (dashed circle = `20 µm`, 1 NP1 row). **D.** Temporal LFP variance reduction after cubic interpolation by `−drift.um`.](figures/fig1_summary_comparison.png){#fig-summary}
+
+![**Figure 2.** All 11 benchmark insertions sorted by AP drift amplitude: ONE AP median drift (black; gray band = 10–90% depth range), `lfpack` spatial-codec rigid estimate (orange), and 30 s moving averages of direct `dredge.register_online_lfp` (blue dashed / purple dotted).](figures/fig2_all11_traces.png){#fig-all11}
+
+---
+
+## Per-Insertion Diagnostic Gallery
+
+Click any tab below (or any image for full-screen lightbox) to compare the **pre-registration all-spike driftmap** (Panel A1) side-by-side with the **`lfpack` spatial-codec LFP map** (Panel A2) on the same depth and time axes, followed by zoomed rigid/non-rigid codec traces vs. ONE AP drift (Panel B) and side-by-side non-rigid depth×time maps (Panels C1–C2).
+
+::: {.panel-tabset}
+
+### 01 · `1e104bf4` (69 µm)
+![PID #01 (`1e104bf4`, CA3/CA1/COApl): 69 µm median / 107 µm max AP drift.](figures/gallery_1e104bf4.png){#fig-gal-01 group="gallery"}
+
+### 02 · `6638cfb3` (37 µm)
+![PID #02 (`6638cfb3`, MOB/FRP/MOs): 37 µm median / 84 µm max AP drift.](figures/gallery_6638cfb3.png){#fig-gal-02 group="gallery"}
+
+### 09 · `eebcaf65` (34 µm)
+![PID #09 (`eebcaf65`, MRN/RN/SUB): 34 µm median / 77 µm max AP drift.](figures/gallery_eebcaf65.png){#fig-gal-09 group="gallery"}
+
+### 03 · `749cb2b7` (24 µm)
+![PID #03 (`749cb2b7`, ORB/AON/MOs): 24 µm median / 103 µm max AP drift.](figures/gallery_749cb2b7.png){#fig-gal-03 group="gallery"}
+
+### 04 · `d7ec0892` (20 µm)
+![PID #04 (`d7ec0892`, CUL/MV/PARN): 20 µm median / 176 µm max AP drift.](figures/gallery_d7ec0892.png){#fig-gal-04 group="gallery"}
+
+### 05 · `da8dfec1` (15 µm)
+![PID #05 (`da8dfec1`, LSr/BST/LPO): 15 µm median / 22 µm max AP drift.](figures/gallery_da8dfec1.png){#fig-gal-05 group="gallery"}
+
+### 06 · `dab512bd` (11 µm)
+![PID #06 (`dab512bd`, PO/LP/CA1/DG): 11 µm median / 14 µm max AP drift.](figures/gallery_dab512bd.png){#fig-gal-06 group="gallery"}
+
+### 07 · `dc7e9403` (9 µm)
+![PID #07 (`dc7e9403`, GPe/CP/int): 9 µm median / 14 µm max AP drift.](figures/gallery_dc7e9403.png){#fig-gal-07 group="gallery"}
+
+### 00 · `1a276285` (7 µm)
+![PID #00 (`1a276285`, CP/SSp/EPd): 7 µm median / 13 µm max AP drift.](figures/gallery_1a276285.png){#fig-gal-00 group="gallery"}
+
+### 10 · `fe380793` (6 µm)
+![PID #10 (`fe380793`, AUD/TEa/SSs): 6 µm median / 17 µm max AP drift.](figures/gallery_fe380793.png){#fig-gal-10 group="gallery"}
+
+### 08 · `e8f9fba4` (3 µm)
+![PID #08 (`e8f9fba4`, VPM/MEA/BMA): 2.5 µm median / 13 µm max AP drift (rock-solid control).](figures/gallery_e8f9fba4.png){#fig-gal-08 group="gallery"}
+
+:::
+
+---
+
+## Appendix
+
+### A.1 Full Benchmark Metrics Table
+
+| # | PID | Top regions | AP med ptp (µm) | AP max depth ptp (µm) | DREDGE raw `r` (RMSE) | DREDGE bp40 `r` (RMSE) | Codec rigid `r` (RMSE) | Codec NR 2D `r` (med `r`) | AP warp var red (`−D` / `+D`) | Codec time (s) |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 01 | `1e104bf4` | CA3, CA1, COApl, BMAp | **69.2** | **107.1** | `+0.02` (74.9 µm) | `+0.17` (43.0 µm) | **`+0.92` (5.5 µm)** | `+0.49` (`+0.71`) | `+5.2%` / `−20.2%` | 0.25 |
+| 02 | `6638cfb3` | MOB, FRP2/3, MOs1, ORBvl1 | **37.4** | **84.4** | `−0.04` (75.8 µm) | `+0.06` (39.9 µm) | **`+0.97` (2.0 µm)** | **`+0.90` (`+0.94`)** | **`+35.1%`** / `−83.4%` | 0.16 |
+| 09 | `eebcaf65` | MRN, RN, SUB, SCiw | **33.7** | **76.9** | `−0.13` (85.4 µm) | `+0.45` (26.4 µm) | **`+0.93` (7.4 µm)** | **`+0.85` (`+0.94`)** | **`+17.8%`** / `−52.8%` | 0.26 |
+| 03 | `749cb2b7` | ORBvl6a, AON, MOs5, MOs6a | **23.5** | **103.0** | `+0.15` (102.5 µm) | `+0.49` (49.6 µm) | `+0.63` (9.7 µm) | `+0.64` (`+0.79`) | `+4.5%` / `−9.4%` | 0.28 |
+| 04 | `d7ec0892` | CUL4 5, MV, PARN, arb | **20.1** | **175.7** | `−0.11` (54.2 µm) | `−0.12` (17.0 µm) | `+0.25` (4.6 µm) | **`+0.60`** (`+0.44`) | **`+8.0%`** / `−58.8%` | 0.23 |
+| 05 | `da8dfec1` | LSr, BST, LPO, LSv | 14.8 | 22.4 | `+0.17` (69.1 µm) | `+0.41` (24.0 µm) | `+0.60` (3.6 µm) | `+0.34` (`+0.48`) | `+1.1%` / `−2.9%` | 0.22 |
+| 06 | `dab512bd` | PO, LP, CA1, DG-mo | 11.0 | 13.8 | `+0.08` (51.4 µm) | `+0.15` (29.9 µm) | **`+0.83` (2.6 µm)** | `+0.29` (`+0.81`) | `+6.9%` / `−13.8%` | 0.14 |
+| 07 | `dc7e9403` | GPe, CP, int, EPv | 8.5 | 13.8 | `+0.09` (79.4 µm) | `−0.09` (44.0 µm) | `+0.61` (4.1 µm) | `+0.39` (`+0.60`) | `+0.4%` / `−1.1%` | 0.28 |
+| 00 | `1a276285` | CP, SSp-m6a, EPd, SSp-m5 | 7.2 | 13.4 | `+0.29` (93.8 µm) | `+0.06` (39.3 µm) | **`+0.81` (1.3 µm)** | `+0.67` (`+0.66`) | `+1.0%` / `−2.1%` | 0.18 |
+| 10 | `fe380793` | AUDv6a, TEa6a, SSs5, ECT5 | 5.9 | 17.2 | `−0.04` (69.6 µm) | `−0.12` (43.9 µm) | `−0.37` (4.8 µm) | `+0.25` (`−0.19`) | `+0.5%` / `−1.9%` | 0.35 |
+| 08 | `e8f9fba4` | VPM, MEA, BMAa, int | 2.5 | 12.7 | `+0.05` (57.1 µm) | `−0.01` (27.8 µm) | `+0.19` (4.2 µm) | `+0.26` (`+0.13`) | `−2.1%` / `+0.1%` | 0.29 |
+| **Med** | **All 11** | — | **14.8** | **22.4** | **`+0.05` (74.9 µm)** | **`+0.15` (39.3 µm)** | **`+0.63` (4.2 µm)** | **`+0.49` (`+0.66`)** | **`+4.5%` / `−13.8%`** | **0.25** |
+
+### A.2 Non-Rigid Recovery & Before/After Interpolation Spotlight
+
+![**Figure A1.** Top 3 high-drift insertions (`1e104bf4`, `6638cfb3`, `eebcaf65`). **Left:** Allen Brain Atlas regions. **Middle:** ONE AP 9-depth non-rigid drift vs. `lfpack` spatial-codec non-rigid drift on a shared `±vmax` color scale. **Right:** Mean LFP `DoG(log bp40)` depth profile during the lowest-10% (blue solid) vs. highest-10% (red dashed) AP-drift epochs, **Before** vs. **After** cubic interpolation by `−drift.um`.](figures/fig3_nonrigid_and_warp.png){#fig-nonrigid}
+
+### A.3 Methods & Signal-Processing Details
+
+#### Exact Spatial-Energy Extraction from `lfpack` Without Wavelet Decompression
+
+In `lfpack` format v2, every 8.192 s chunk $j$ ($N_j = 2048$ samples at 250 Hz) is stored as an adaptive rank-$r_j$ SVD projected onto a shared 32-vector per-recording spatial basis $B \in \mathbb{R}^{384 \times 32}$:
+
+$$X_j \approx U_{\text{scaled}, j}\, V_j^\top, \qquad U_{\text{scaled}, j} = B\, C_j\, \operatorname{diag}(\text{norms}_j) \in \mathbb{R}^{384 \times r_j}$$
+
+Because the temporal rows $V_j^\top$ are orthonormal, for any linear spatial operator $L$, the chunk-averaged energy depends **only** on $U_{\text{scaled}, j}$:
+
+$$\text{RMS}_j(L X_j)[c] = \sqrt{\frac{1}{N_j}\,\|(L X_j)[c, :]\|_2^2} = \sqrt{\frac{1}{N_j}\,\|(L U_{\text{scaled}, j})[c, :]\|_2^2}$$
+
+Reading only `/00/codec/{basis, u_values, u_norms, chunk_table}` skips inverse wavelet-packet decoding completely (~45 ms HDF5 read + ~200 ms rigid DREDGE = **0.25 s/insertion** vs. **10.5 s** for full decompression + 10 Hz direct DREDGE-LFP; non-rigid takes **1.54 s**).
+
+#### Three Key Choices for the Spatial-Codec Estimator
+
+1. **Same-column 40 µm bipolar difference (`+4` channels = `+2` rows).** On Neuropixels 1.0's checkerboard layout, adjacent 20 µm rows alternate lateral pairs (`x = 11/43 µm` vs. `27/59 µm`), so a 1-row (20 µm) difference mixes lateral and vertical offsets (`1e104bf4`: `r = +0.41`). Stepping 2 rows stays strictly within the same lateral column, jumping `1e104bf4` from `r = +0.41 → +0.93` and `6638cfb3` from `+0.81 → +0.95`.
+2. **Spatial band-pass (DoG 20–200 µm).** Subtracting a 200 µm Gaussian smooth from a 20 µm Gaussian smooth on `log(bp40_col)` suppresses slow brain-state amplitude tilts across layers while preserving sharp anatomical boundaries, cutting median RMSE across all 11 PIDs from `6.6 → 4.2 µm`.
+3. **Sub-row spline upsampling (4 µm grid) + global DREDGE.** Cubic upsampling removes 20 µm quantization staircases; solving all ~600 chunks jointly (`xcorr_windows` + `thomas_solve`, `max_disp_um=160`, `mincorr=0.7`, `lambda_t=10` rigid; `win_step_um=400`, `win_scale_um=800`, `lambda_t=15`, `lambda_s=15` non-rigid) avoids online random-walk error. Muted/saturated chunks (median RMS `< 10%` of session median) are masked and linearly interpolated afterward.
+
+#### Why Direct `dredge.register_online_lfp` Fails & Frequency-Band Checks
+
+- **Direct `register_online_lfp`** correlates signed instantaneous voltage frames across adjacent chunks (`chunk_len_s=50 s` at 10 Hz; tested also at full 250 Hz on `1e104bf4` `0–1500 s`: `r = -0.09`, `RMSE = 92.4 µm`, `595 µm` excursion). Because IBL LFP is high-pass filtered at 0.5 Hz (zero-mean oscillating waves) and spans 1–1.6 h, chaining 100+ online chunks accumulates hundreds of microns of random-walk drift.
+- **Broadband vs. narrow LFP bands.** On decompressed LFP (`1e104bf4`, `6638cfb3`, `749cb2b7`, `fe380793`), broadband `0.5–125 Hz` 40 µm bipolar RMS matches `U_scaled` within `< 0.2 µm` (`1e104bf4`: `+0.91` vs. `+0.92`; `6638cfb3`: `+0.97` vs. `+0.97`), and no narrow band (`delta` 0.5–4 Hz, `theta` 4–12 Hz, `beta` 12–30 Hz, `gamma` 30–100 Hz) outperforms broadband.
+- **Sign convention & practical note.** `pykilosort/#2024-05-06#/drift.um` has the opposite sign of `dredge` displacement (`drift.um = -P_dredge`): to register LFP to stationary brain coordinates, interpolate at **`y_query = y - drift.um(y, t)`** (warping by `+drift.um` degrades temporal variance by `−20%` to `−83%` on high-drift insertions). When true drift is `< 15 µm`, LFP estimates hit a ~4 µm brain-state floor and AP-drift interpolation is benign (`< 2%` change).
+- **Pre-registration spike driftmaps (Gallery Panel A1).** Because `pykilosort/#2024-05-06#` applies `datashift2` prior to template matching, its stored `spikes.depths` are post-registration (flat), while legacy uncorrected KS2 outputs exist for only 6/11 benchmark insertions. To display the pre-registration drifting spike bands across all spikes for all 11 insertions, we load all `spikes.times` and `spikes.depths` from `pykilosort/#2024-05-06#` and undo pykilosort's datashift via `d_raw = spikes.depths − drift.um(t, d)` (depth-centered per depth block, `bincount2D` spike-count raster at `10 µm × 8.192 s`), verified against raw KS2 `spikes.depths` on `1e104bf4`.

@@ -2,23 +2,24 @@
   {
     "listing": "/index.html",
     "items": [
+      "/analyses/2026-12-lfp-drift/index.html",
+      "/analyses/2026-10-lfpack-v05/index.html",
+      "/analyses/2026-10-cadzow-seams/index.html",
+      "/analyses/2026-10-csd/index.html",
+      "/analyses/2026-06-lfp-compression-svd/index.html",
+      "/analyses/2026-05-lfp/index.html",
+      "/analyses/2026-09-multichannel-waveform-features/index.html",
+      "/analyses/2026-05-car-rms/index.html",
       "/analyses/2026-11-np2-lfp-antialias/index.html",
       "/analyses/2026-11-probe-sync-lag/index.html",
-      "/analyses/2026-10-lfpack-v05/index.html",
-      "/analyses/2026-10-csd/index.html",
-      "/analyses/2026-10-cadzow-seams/index.html",
-      "/analyses/2026-09-multichannel-waveform-features/index.html",
+      "/analyses/2026-08-lfpack-sync-issues/index.html",
       "/analyses/2026-09-tv-denoise-fac-bracket/index.html",
       "/analyses/2026-09-region-distinctiveness/index.html",
-      "/analyses/2026-09-ts1-lfp-baseline/index.html",
       "/analyses/2026-08-agea-25um-decoding/index.html",
       "/analyses/2026-05-EA-boundaries/index.html",
-      "/analyses/2026-08-lfpack-sync-issues/index.html",
-      "/analyses/2026-07-lfp-encoders/index.html",
-      "/analyses/2026-06-lfp-compression-svd/index.html",
-      "/analyses/2026-05-car-rms/index.html",
       "/analyses/2026-05-phylostratigraphy/index.html",
-      "/analyses/2026-05-lfp/index.html"
+      "/analyses/2026-09-ts1-lfp-baseline/index.html",
+      "/analyses/2026-07-lfp-encoders/index.html"
     ]
   }
 ]

@@ -241,3 +241,6 @@ analyses/*/cache/
 analyses/*/artifacts/
 
 **/*.quarto_ipynb
+
+# Regeneratable intermediate arrays (scripts rebuild them; CSV summaries are kept)
+analyses/*/data/**/*.npz
