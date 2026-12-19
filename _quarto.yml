@@ -25,6 +25,7 @@ project:
     - analyses/2026-11-nn-mouse-prior/index.qmd
     - analyses/2026-11-np2-lfp-antialias/index.qmd
     - analyses/2026-12-lfp-drift/index.qmd
+    - analyses/2026-12-np1-np2-pipeline-invariance/index.qmd
 
 website:
   title: "Analysis Hub"

@@ -1,0 +1,164 @@
+---
+title: "NP1 / NP2 Pipeline Invariance: Zero-Phase Harmonisation of the Analog Filters"
+description: "NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 removes the phase and makes both identical."
+date: "2026-12-19"
+author: "Olivier Winter"
+categories: [electrophysiology, Neuropixels, NP1, NP2, waveforms, preprocessing, ephys-atlas]
+---
+
+The ephys atlas is trained on NP1 recordings, and the next training sets add NP2, mostly from the multi-area project.
+The two probe generations filter the signal differently before digitisation. NP1 high-passes the AP band at ~300 Hz with
+an analog first-order filter, while NP2 records the full band. These analog filters are causal, so they change the phase
+of the signal and therefore the shape of the waveforms. This report quantifies the effect on spike shape and describes
+a harmonisation that removes it: `ibldsp.harmonise`.
+
+This report only covers the per-channel temporal response. Invariance to the probe geometry (NP1 checkerboard versus NP2
+grid, channel pitch, shanks) is the next layer and is not addressed here.
+
+::: {.callout-tip}
+## Take-away
+- **With the current pipeline, the same spike looks different on NP1 and NP2.** For a synthetic spike, the peak / trough
+  ratio is 0.68 on NP1 against 0.47 on NP2 (+44 %), and the trough is 15 % smaller on NP1. This comes from the
+  hardware alone.
+- **Zero-phase harmonisation makes both identical.** It runs each NP1 analog filter backwards in time (the mirror
+  filter), and runs the same filter forwards and backwards on NP2. Both probes then have the same zero-phase response,
+  and nothing is deconvolved.
+- **NP1-only results are not affected.** Every NP1 probe carries the same distortion, so comparisons within NP1 hold.
+  Absolute waveform-shape values (peak / trough, slopes) are biased by the hardware filter.
+- **The corner frequency matters.** Harmonising with the nominal 300 Hz when the true corner is 200 or 400 Hz leaves a
+  ~9 % mismatch, against 31-55 % without harmonisation. The corners must be measured before harmonising real data.
+:::
+
+## The analog filters
+
+From the manufacturer's specifications (full notes in
+[`ibl-neuropixel/docs/neuropixels_filters.md`](https://github.com/int-brain-lab/ibl-neuropixel)):
+
+| | NP1 (3A, 3B, NHP long) | NP2 (2.1, 2.4, quad base) |
+|---|---|---|
+| Bandwidth | AP 0.3-10 kHz, LF 0.5-500 Hz | 0.5 Hz-10 kHz (full band) |
+| Sampling | AP 30 kHz, LF 2.5 kHz | 30 kHz, LF derived offline |
+| ADC, range | 10 bits, ±5 mVpp, gain 50-3000 | 12 bits, 10 mVpp, gain 100 |
+
+Every stage is a first-order (single-pole RC) filter:
+
+| Band | Stages |
+|---|---|
+| NP1 AP, high-pass on (default, `imroTbl` apFilt = 1) | HP < 0.5 Hz, HP ~300 Hz, LP ~10 kHz |
+| NP1 AP, high-pass off (apFilt = 0) | HP < 0.5 Hz, LP ~10 kHz |
+| NP1 LF | HP < 0.5 Hz, LP ~500 Hz |
+| NP2 full band | HP 0.5 Hz design value (0.1-1 Hz allowed), LP ~10 kHz |
+
+NP2 has no LF band. `neuropixel.NP2Converter` derives it with a zero-phase 1 kHz low-pass, then keeps one sample in 12
+(see [NP2 LFP anti-aliasing bug](../2026-11-np2-lfp-antialias/index.qmd) for the history of that filter).
+
+A first-order filter shifts the phase by 45° at its corner, and by up to 90° far on the side it cuts. The 300 Hz NP1
+high-pass therefore moves the phase over the whole spike band, 300 Hz-3 kHz, where it is still 6-45°
+(@fig-responses).
+
+![Analog responses with the nominal corners. **Left:** magnitude. **Right:** phase. The dashed line is the response
+both probes have after harmonisation of the AP band: zero phase, and the squared magnitude of the NP1 chain.](figures/filter_responses.png){#fig-responses}
+
+## Zero-phase harmonisation
+
+For a first-order stage with response $H$:
+
+- running $H$ backwards in time on a recording that went through it forwards gives $H \cdot \overline{H} = |H|^2$, with
+  zero phase (the **mirror** filter);
+- running $H$ forwards and backwards on a recording that lacks it also gives $|H|^2$ (the **double** filter).
+
+Both probes then share the same zero-phase response $|H|^2$. Nothing is inverted, so noise is not amplified. The target
+is the NP1 chain, because the models are trained on NP1 and every NP1 stage then only needs its mirror.
+
+| Stage | NP1 | NP2 | Action |
+|---|---|---|---|
+| AP high-pass, ~300 Hz | yes | no | mirror on NP1, forward-backward on NP2 |
+| LF low-pass, ~500 Hz | yes | no (LF derived) | mirror on NP1, forward-backward on NP2 derived LF |
+| High-pass, 0.5 Hz (NP2: 0.1-1 Hz) | yes | yes | mirror on both, with each probe's own corner |
+| Low-pass, ~10 kHz | yes | yes | not modelled: ~16 µs delay, half a sample at 30 kHz |
+
+The implementation filters in the frequency domain with the exact analog responses, so there is no bilinear
+approximation. A stage present on the probe with response $H_p$ is multiplied by $|H_t|^2 / H_p$, where $H_t$ is the
+target response. This equals $\overline{H_t}$ when the probe corner is the target corner. It also handles a probe corner
+that differs from the target, such as NP2's 0.1-1 Hz high-pass, and it stays bounded for first-order stages. The NP1 AP
+high-pass can be switched on or off for each channel, and `ap_filters(meta)` reads that flag from `imroTbl`. 3A tables
+have no flag, so the filter is assumed on.
+
+The mirror filter runs backwards in time, so the end of a window needs data after it. The 0.5 Hz stage has a 0.32 s time
+constant: read ~1.6 s of margin on each side of a snippet and crop it after harmonising.
+
+## Effect on a spike
+
+I simulated one biphasic extracellular spike (a sharp 150 µs trough followed by a slower positive phase) and recorded
+it through an NP1 front end (causal 300 Hz high-pass) and an NP2 front end (none). The front ends are causal first-order
+IIR filters run at 8× oversampling, which stands in for the analog circuit, followed by the same decimation to 30 kHz
+on both probes. Both outputs then go through the 300 Hz zero-phase high-pass of `ibldsp.voltage.destripe`, as in the
+current feature pipeline.
+
+![The same spike through NP1 (solid) and NP2 (dashed) front ends. **Left:** current pipeline: NP1 has a higher peak, a
+smaller trough and a faster repolarisation. **Right:** harmonised: the two traces overlap.](figures/spike_waveforms.png){#fig-spike}
+
+| | Trough | Peak / trough | Trough to peak |
+|---|---|---|---|
+| NP1, current pipeline | -74.7 µV | 0.68 | 0.33 ms |
+| NP2, current pipeline | -88.1 µV | 0.47 | 0.40 ms |
+| NP1 and NP2, harmonised | -80.2 µV | 0.47 | 0.37 ms |
+
+: Waveform features of the synthetic spike ([`figures/spike_table.csv`](figures/spike_table.csv)). {#tbl-spike}
+
+The harmonised waveform is close to the current NP2 one in shape, because NP2 has no causal filter in the spike band.
+The two harmonised waveforms agree to machine precision when the hardware is simulated exactly, and to better than 1 %
+with the oversampled causal simulation (unit tests of `ibldsp.harmonise`).
+
+## How much the corner matters
+
+The NP1 corner is only specified as "0.3 kHz" and has not been measured on our probes. @fig-corner varies the true NP1
+corner and measures the NP1 against NP2 mismatch of the peak / trough ratio for three pipelines.
+
+![NP1 against NP2 peak / trough mismatch as a function of the actual NP1 high-pass corner. **Blue:** current pipeline.
+**Orange:** harmonised with the nominal 300 Hz model. **Green:** harmonised with the measured corner, used both to mirror
+NP1 and as the target for NP2.](figures/corner_sensitivity.png){#fig-corner}
+
+| Actual NP1 corner | 150 Hz | 200 Hz | 250 Hz | 300 Hz | 350 Hz | 400 Hz | 500 Hz |
+|---|---|---|---|---|---|---|---|
+| Current pipeline | +23 % | +31 % | +38 % | +44 % | +50 % | +55 % | +65 % |
+| Harmonised, 300 Hz model | -15 % | -9 % | -5 % | 0 % | +5 % | +9 % | +17 % |
+| Harmonised, measured corner | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % |
+
+: NP1 against NP2 peak / trough mismatch ([`figures/corner_sensitivity.csv`](figures/corner_sensitivity.csv)). {#tbl-corner}
+
+Harmonising with a wrong corner still removes most of the mismatch. The mismatch goes to zero only with the measured
+corner. The corners can be measured from the phase of cross-spectra: the phase of the cross-spectrum of two recordings
+of the same signal is the difference of their filter phases. On a synthetic pair of 0.5 and 0.876 Hz high-passes, a fit
+of that difference recovers 0.500 and 0.875 Hz.
+
+## What changes in practice
+
+1. **NP1-only analyses, including the current paper: nothing to redo.** The bias is shared by every probe, so
+   differences between regions are preserved.
+2. **Mixing NP1 and NP2 (multi-area training set): harmonise the raw data before destriping.** Otherwise the waveform
+   features carry a hardware signature, and a model can partly learn the probe type instead of the region.
+3. **Harmonising changes the NP1 features too.** A harmonised training set is a new feature release, and the models
+   need to be retrained on it.
+
+## Implementation and data
+
+- `ibldsp.harmonise` in ibl-neuropixel (branch `feature/curvelets-denoiser`, not merged yet): `harmonise`,
+  `harmonisation_response`, `ap_filters`, `lf_filters`, and `TARGET_AP` / `TARGET_LF` with the nominal corners. Notes in
+  `docs/neuropixels_filters.md`. Figure script: `scripts/figures.py`.
+- Raw snippet corpus of the paper (2026_W50 features), extracted with `ibleatools-snippets` on SDSC Popeye: 1,049 NP1
+  insertions, 5,221 snippets of 5 s, raw int16 AP and LF. The per-insertion files total 226 GB (2.5-3.0× gzip
+  compression) and are being merged into a single file, `~/ceph/ea/snippets/snippets_np1_2026_W50.h5`. Job:
+  `sdsc-slurms/2026-12_snippet-corpus`. The harmonised copy will be a separate, versioned product.
+
+## Open questions
+
+- **Measure the corners**: NP1 AP high-pass and LF low-pass, and the NP1 and NP2 sub-Hz high-passes. Use cross-spectra
+  on the benchmark recordings. Do they vary between probes, or between channels?
+- **NP1 LF timing**: the LF band lags AP by ~1 ms with an extra ~-90° phase shift. A linear fit of the AP-LF
+  cross-spectrum phase over 300-1200 Hz gives -572 µs. The feature extraction currently shifts LF by 3 samples
+  (1.2 ms). Once the LF low-pass is mirrored, what is left should be a pure delay, to be measured.
+- **NP2 derived LF**: the zero-phase 1 kHz low-pass of `NP2Converter` has no phase, but its magnitude differs from the
+  NP1 analog LF chain. This matters little below 300 Hz, the band the LF features use.
+- **3A probes**: their `imroTbl` doesn't record the AP high-pass state. Check that it is on.
+- **Geometry invariance**: the next layer, for transforms that do not depend on the channel layout.
