@@ -8,7 +8,7 @@
 
 <meta name="author" content="Olivier Winter">
 <meta name="dcterms.date" content="2026-12-19">
-<meta name="description" content="NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 removes the phase and makes both identical.">
+<meta name="description" content="NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 makes both identical.">
 
 <title>NP1 / NP2 Pipeline Invariance: Zero-Phase Harmonisation of the Analog Filters – Analysis Hub</title>
 <style>
@@ -193,13 +193,11 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-analog-filters" id="toc-the-analog-filters" class="nav-link active" data-scroll-target="#the-analog-filters">The analog filters</a></li>
-  <li><a href="#zero-phase-harmonisation" id="toc-zero-phase-harmonisation" class="nav-link" data-scroll-target="#zero-phase-harmonisation">Zero-phase harmonisation</a></li>
+  <li><a href="#analog-filters" id="toc-analog-filters" class="nav-link active" data-scroll-target="#analog-filters">Analog filters</a></li>
   <li><a href="#effect-on-a-spike" id="toc-effect-on-a-spike" class="nav-link" data-scroll-target="#effect-on-a-spike">Effect on a spike</a></li>
-  <li><a href="#how-much-the-corner-matters" id="toc-how-much-the-corner-matters" class="nav-link" data-scroll-target="#how-much-the-corner-matters">How much the corner matters</a></li>
-  <li><a href="#what-changes-in-practice" id="toc-what-changes-in-practice" class="nav-link" data-scroll-target="#what-changes-in-practice">What changes in practice</a></li>
-  <li><a href="#implementation-and-data" id="toc-implementation-and-data" class="nav-link" data-scroll-target="#implementation-and-data">Implementation and data</a></li>
-  <li><a href="#open-questions" id="toc-open-questions" class="nav-link" data-scroll-target="#open-questions">Open questions</a></li>
+  <li><a href="#zero-phase-harmonisation" id="toc-zero-phase-harmonisation" class="nav-link" data-scroll-target="#zero-phase-harmonisation">Zero-phase harmonisation</a></li>
+  <li><a href="#sensitivity-to-the-actual-np1-corner" id="toc-sensitivity-to-the-actual-np1-corner" class="nav-link" data-scroll-target="#sensitivity-to-the-actual-np1-corner">Sensitivity to the actual NP1 corner</a></li>
+  <li><a href="#take-aways" id="toc-take-aways" class="nav-link" data-scroll-target="#take-aways">Take-aways</a></li>
   </ul>
 </nav>
     </div>
@@ -222,7 +220,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 removes the phase and makes both identical.
+    NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 makes both identical.
   </div>
 </div>
 
@@ -251,29 +249,15 @@ window.Quarto = {
 </header>
 
 
-<p>The ephys atlas is trained on NP1 recordings, and the next training sets add NP2, mostly from the multi-area project. The two probe generations filter the signal differently before digitisation. NP1 high-passes the AP band at ~300 Hz with an analog first-order filter, while NP2 records the full band. These analog filters are causal, so they change the phase of the signal and therefore the shape of the waveforms. This report quantifies the effect on spike shape and describes a harmonisation that removes it: <code>ibldsp.harmonise</code>.</p>
-<p>This report only covers the per-channel temporal response. Invariance to the probe geometry (NP1 checkerboard versus NP2 grid, channel pitch, shanks) is the next layer and is not addressed here.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Take-away
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<ul>
-<li><strong>With the current pipeline, the same spike looks different on NP1 and NP2.</strong> For a synthetic spike, the peak / trough ratio is 0.68 on NP1 against 0.47 on NP2 (+44 %), and the trough is 15 % smaller on NP1. This comes from the hardware alone.</li>
-<li><strong>Zero-phase harmonisation makes both identical.</strong> It runs each NP1 analog filter backwards in time (the mirror filter), and runs the same filter forwards and backwards on NP2. Both probes then have the same zero-phase response, and nothing is deconvolved.</li>
-<li><strong>NP1-only results are not affected.</strong> Every NP1 probe carries the same distortion, so comparisons within NP1 hold. Absolute waveform-shape values (peak / trough, slopes) are biased by the hardware filter.</li>
-<li><strong>The corner frequency matters.</strong> Harmonising with the nominal 300 Hz when the true corner is 200 or 400 Hz leaves a ~9 % mismatch, against 31-55 % without harmonisation. The corners must be measured before harmonising real data.</li>
-</ul>
-</div>
-</div>
-<section id="the-analog-filters" class="level2">
-<h2 class="anchored" data-anchor-id="the-analog-filters">The analog filters</h2>
-<p>From the manufacturer’s specifications (full notes in <a href="https://github.com/int-brain-lab/ibl-neuropixel"><code>ibl-neuropixel/docs/neuropixels_filters.md</code></a>):</p>
+<section id="analog-filters" class="level2">
+<h2 class="anchored" data-anchor-id="analog-filters">Analog filters</h2>
+<p>All stages are first-order (single-pole RC), so they are causal and shift the phase.</p>
+<div id="tbl-filters" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-filters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Neuropixels front ends, from the specifications.
+</figcaption>
+<div aria-describedby="tbl-filters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -282,81 +266,99 @@ window.Quarto = {
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>Band</th>
 <th>NP1 (3A, 3B, NHP long)</th>
 <th>NP2 (2.1, 2.4, quad base)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Bandwidth</td>
-<td>AP 0.3-10 kHz, LF 0.5-500 Hz</td>
-<td>0.5 Hz-10 kHz (full band)</td>
+<td>AP</td>
+<td>HP &lt; 0.5 Hz, <strong>HP ~300 Hz</strong> (per channel, <code>imroTbl</code> apFilt), LP ~10 kHz</td>
+<td>full band: HP 0.5 Hz (0.1-1 Hz allowed), LP ~10 kHz</td>
 </tr>
 <tr class="even">
-<td>Sampling</td>
-<td>AP 30 kHz, LF 2.5 kHz</td>
-<td>30 kHz, LF derived offline</td>
+<td>LF</td>
+<td>HP &lt; 0.5 Hz, <strong>LP ~500 Hz</strong></td>
+<td>derived offline: zero-phase 1 kHz LP, decimated ×12</td>
 </tr>
 <tr class="odd">
-<td>ADC, range</td>
+<td>Sampling</td>
+<td>AP 30 kHz, LF 2.5 kHz</td>
+<td>30 kHz</td>
+</tr>
+<tr class="even">
+<td>ADC</td>
 <td>10 bits, ±5 mVpp, gain 50-3000</td>
 <td>12 bits, 10 mVpp, gain 100</td>
 </tr>
 </tbody>
 </table>
-<p>Every stage is a first-order (single-pole RC) filter:</p>
+</div>
+</figure>
+</div>
+</section>
+<section id="effect-on-a-spike" class="level2">
+<h2 class="anchored" data-anchor-id="effect-on-a-spike">Effect on a spike</h2>
+<div id="fig-spike" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/spike_waveforms.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: The same synthetic spike recorded through simulated NP1 (solid) and NP2 (dashed) front ends, then high-passed at 300 Hz as in destripe."><img src="figures/spike_waveforms.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The same synthetic spike recorded through simulated NP1 (solid) and NP2 (dashed) front ends, then high-passed at 300 Hz as in <code>destripe</code>.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-spike" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Waveform features of <a href="#fig-spike" class="quarto-xref">Figure&nbsp;1</a>. The front ends are causal IIR filters at 8× oversampling.
+</figcaption>
+<div aria-describedby="tbl-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>Band</th>
-<th>Stages</th>
+<th></th>
+<th>Trough</th>
+<th>Peak / trough</th>
+<th>Trough to peak</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>NP1 AP, high-pass on (default, <code>imroTbl</code> apFilt = 1)</td>
-<td>HP &lt; 0.5 Hz, HP ~300 Hz, LP ~10 kHz</td>
+<td>NP1, current pipeline</td>
+<td>-74.7 µV</td>
+<td><strong>0.68</strong></td>
+<td>0.33 ms</td>
 </tr>
 <tr class="even">
-<td>NP1 AP, high-pass off (apFilt = 0)</td>
-<td>HP &lt; 0.5 Hz, LP ~10 kHz</td>
+<td>NP2, current pipeline</td>
+<td>-88.1 µV</td>
+<td><strong>0.47</strong></td>
+<td>0.40 ms</td>
 </tr>
 <tr class="odd">
-<td>NP1 LF</td>
-<td>HP &lt; 0.5 Hz, LP ~500 Hz</td>
-</tr>
-<tr class="even">
-<td>NP2 full band</td>
-<td>HP 0.5 Hz design value (0.1-1 Hz allowed), LP ~10 kHz</td>
+<td>NP1 and NP2, harmonised</td>
+<td>-80.2 µV</td>
+<td>0.47</td>
+<td>0.37 ms</td>
 </tr>
 </tbody>
 </table>
-<p>NP2 has no LF band. <code>neuropixel.NP2Converter</code> derives it with a zero-phase 1 kHz low-pass, then keeps one sample in 12 (see <a href="../../analyses/2026-11-np2-lfp-antialias/index.html">NP2 LFP anti-aliasing bug</a> for the history of that filter).</p>
-<p>A first-order filter shifts the phase by 45° at its corner, and by up to 90° far on the side it cuts. The 300 Hz NP1 high-pass therefore moves the phase over the whole spike band, 300 Hz-3 kHz, where it is still 6-45° (<a href="#fig-responses" class="quarto-xref">Figure&nbsp;1</a>).</p>
-<div id="fig-responses" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-responses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/filter_responses.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Analog responses with the nominal corners. Left: magnitude. Right: phase. The dashed line is the response both probes have after harmonisation of the AP band: zero phase, and the squared magnitude of the NP1 chain."><img src="figures/filter_responses.png" class="img-fluid figure-img"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-responses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Analog responses with the nominal corners. <strong>Left:</strong> magnitude. <strong>Right:</strong> phase. The dashed line is the response both probes have after harmonisation of the AP band: zero phase, and the squared magnitude of the NP1 chain.
-</figcaption>
 </figure>
 </div>
 </section>
 <section id="zero-phase-harmonisation" class="level2">
 <h2 class="anchored" data-anchor-id="zero-phase-harmonisation">Zero-phase harmonisation</h2>
-<p>For a first-order stage with response <span class="math inline">\(H\)</span>:</p>
-<ul>
-<li>running <span class="math inline">\(H\)</span> backwards in time on a recording that went through it forwards gives <span class="math inline">\(H \cdot \overline{H} = |H|^2\)</span>, with zero phase (the <strong>mirror</strong> filter);</li>
-<li>running <span class="math inline">\(H\)</span> forwards and backwards on a recording that lacks it also gives <span class="math inline">\(|H|^2\)</span> (the <strong>double</strong> filter).</li>
-</ul>
-<p>Both probes then share the same zero-phase response <span class="math inline">\(|H|^2\)</span>. Nothing is inverted, so noise is not amplified. The target is the NP1 chain, because the models are trained on NP1 and every NP1 stage then only needs its mirror.</p>
+<p>For each stage <span class="math inline">\(H\)</span>, NP1 gets the mirror <span class="math inline">\(\overline{H}\)</span> (the filter run backwards in time) and NP2 gets <span class="math inline">\(|H|^2\)</span> (forwards and backwards). Both end with <span class="math inline">\(|H|^2\)</span>: zero phase, nothing deconvolved.</p>
+<div id="tbl-harmonise" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-harmonise-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Harmonisation to the NP1 chain, <code>ibldsp.harmonise</code>.
+</figcaption>
+<div aria-describedby="tbl-harmonise-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -374,105 +376,61 @@ Figure&nbsp;1: Analog responses with the nominal corners. <strong>Left:</strong>
 </thead>
 <tbody>
 <tr class="odd">
-<td>AP high-pass, ~300 Hz</td>
+<td>AP high-pass ~300 Hz</td>
 <td>yes</td>
 <td>no</td>
 <td>mirror on NP1, forward-backward on NP2</td>
 </tr>
 <tr class="even">
-<td>LF low-pass, ~500 Hz</td>
+<td>LF low-pass ~500 Hz</td>
 <td>yes</td>
-<td>no (LF derived)</td>
+<td>no</td>
 <td>mirror on NP1, forward-backward on NP2 derived LF</td>
 </tr>
 <tr class="odd">
-<td>High-pass, 0.5 Hz (NP2: 0.1-1 Hz)</td>
+<td>High-pass 0.5 Hz</td>
 <td>yes</td>
-<td>yes</td>
-<td>mirror on both, with each probe’s own corner</td>
+<td>yes (0.1-1 Hz)</td>
+<td>mirror on both, each with its own corner</td>
 </tr>
 <tr class="even">
-<td>Low-pass, ~10 kHz</td>
+<td>Low-pass ~10 kHz</td>
 <td>yes</td>
 <td>yes</td>
-<td>not modelled: ~16 µs delay, half a sample at 30 kHz</td>
+<td>not modelled: ~16 µs delay</td>
 </tr>
 </tbody>
 </table>
-<p>The implementation filters in the frequency domain with the exact analog responses, so there is no bilinear approximation. A stage present on the probe with response <span class="math inline">\(H_p\)</span> is multiplied by <span class="math inline">\(|H_t|^2 / H_p\)</span>, where <span class="math inline">\(H_t\)</span> is the target response. This equals <span class="math inline">\(\overline{H_t}\)</span> when the probe corner is the target corner. It also handles a probe corner that differs from the target, such as NP2’s 0.1-1 Hz high-pass, and it stays bounded for first-order stages. The NP1 AP high-pass can be switched on or off for each channel, and <code>ap_filters(meta)</code> reads that flag from <code>imroTbl</code>. 3A tables have no flag, so the filter is assumed on.</p>
-<p>The mirror filter runs backwards in time, so the end of a window needs data after it. The 0.5 Hz stage has a 0.32 s time constant: read ~1.6 s of margin on each side of a snippet and crop it after harmonising.</p>
-</section>
-<section id="effect-on-a-spike" class="level2">
-<h2 class="anchored" data-anchor-id="effect-on-a-spike">Effect on a spike</h2>
-<p>I simulated one biphasic extracellular spike (a sharp 150 µs trough followed by a slower positive phase) and recorded it through an NP1 front end (causal 300 Hz high-pass) and an NP2 front end (none). The front ends are causal first-order IIR filters run at 8× oversampling, which stands in for the analog circuit, followed by the same decimation to 30 kHz on both probes. Both outputs then go through the 300 Hz zero-phase high-pass of <code>ibldsp.voltage.destripe</code>, as in the current feature pipeline.</p>
-<div id="fig-spike" class="quarto-float quarto-figure quarto-figure-center anchored">
+</div>
+</figure>
+</div>
+<div id="fig-responses" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/spike_waveforms.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: The same spike through NP1 (solid) and NP2 (dashed) front ends. Left: current pipeline: NP1 has a higher peak, a smaller trough and a faster repolarisation. Right: harmonised: the two traces overlap."><img src="figures/spike_waveforms.png" class="img-fluid figure-img"></a>
+<div aria-describedby="fig-responses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/filter_responses.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Analog responses at the nominal corners (left: magnitude, right: phase), and the harmonised AP response shared by both probes (dashed)."><img src="figures/filter_responses.png" class="img-fluid figure-img"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: The same spike through NP1 (solid) and NP2 (dashed) front ends. <strong>Left:</strong> current pipeline: NP1 has a higher peak, a smaller trough and a faster repolarisation. <strong>Right:</strong> harmonised: the two traces overlap.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-responses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Analog responses at the nominal corners (left: magnitude, right: phase), and the harmonised AP response shared by both probes (dashed).
 </figcaption>
 </figure>
 </div>
-<div id="tbl-spike" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: Waveform features of the synthetic spike (<a href="figures/spike_table.csv"><code>figures/spike_table.csv</code></a>).
-</figcaption>
-<div aria-describedby="tbl-spike-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th></th>
-<th>Trough</th>
-<th>Peak / trough</th>
-<th>Trough to peak</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>NP1, current pipeline</td>
-<td>-74.7 µV</td>
-<td>0.68</td>
-<td>0.33 ms</td>
-</tr>
-<tr class="even">
-<td>NP2, current pipeline</td>
-<td>-88.1 µV</td>
-<td>0.47</td>
-<td>0.40 ms</td>
-</tr>
-<tr class="odd">
-<td>NP1 and NP2, harmonised</td>
-<td>-80.2 µV</td>
-<td>0.47</td>
-<td>0.37 ms</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>The harmonised waveform is close to the current NP2 one in shape, because NP2 has no causal filter in the spike band. The two harmonised waveforms agree to machine precision when the hardware is simulated exactly, and to better than 1 % with the oversampled causal simulation (unit tests of <code>ibldsp.harmonise</code>).</p>
 </section>
-<section id="how-much-the-corner-matters" class="level2">
-<h2 class="anchored" data-anchor-id="how-much-the-corner-matters">How much the corner matters</h2>
-<p>The NP1 corner is only specified as “0.3 kHz” and has not been measured on our probes. <a href="#fig-corner" class="quarto-xref">Figure&nbsp;3</a> varies the true NP1 corner and measures the NP1 against NP2 mismatch of the peak / trough ratio for three pipelines.</p>
+<section id="sensitivity-to-the-actual-np1-corner" class="level2">
+<h2 class="anchored" data-anchor-id="sensitivity-to-the-actual-np1-corner">Sensitivity to the actual NP1 corner</h2>
 <div id="fig-corner" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/corner_sensitivity.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: NP1 against NP2 peak / trough mismatch as a function of the actual NP1 high-pass corner. Blue: current pipeline. Orange: harmonised with the nominal 300 Hz model. Green: harmonised with the measured corner, used both to mirror NP1 and as the target for NP2."><img src="figures/corner_sensitivity.png" class="img-fluid figure-img"></a>
+<a href="figures/corner_sensitivity.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: NP1 against NP2 peak / trough mismatch as a function of the actual NP1 AP high-pass corner."><img src="figures/corner_sensitivity.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: NP1 against NP2 peak / trough mismatch as a function of the actual NP1 high-pass corner. <strong>Blue:</strong> current pipeline. <strong>Orange:</strong> harmonised with the nominal 300 Hz model. <strong>Green:</strong> harmonised with the measured corner, used both to mirror NP1 and as the target for NP2.
+Figure&nbsp;3: NP1 against NP2 peak / trough mismatch as a function of the actual NP1 AP high-pass corner.
 </figcaption>
 </figure>
 </div>
 <div id="tbl-corner" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2: NP1 against NP2 peak / trough mismatch (<a href="figures/corner_sensitivity.csv"><code>figures/corner_sensitivity.csv</code></a>).
+Table&nbsp;4: Mismatch of <a href="#fig-corner" class="quarto-xref">Figure&nbsp;3</a>.
 </figcaption>
 <div aria-describedby="tbl-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -534,32 +492,16 @@ Table&nbsp;2: NP1 against NP2 peak / trough mismatch (<a href="figures/corner_se
 </div>
 </figure>
 </div>
-<p>Harmonising with a wrong corner still removes most of the mismatch. The mismatch goes to zero only with the measured corner. The corners can be measured from the phase of cross-spectra: the phase of the cross-spectrum of two recordings of the same signal is the difference of their filter phases. On a synthetic pair of 0.5 and 0.876 Hz high-passes, a fit of that difference recovers 0.500 and 0.875 Hz.</p>
 </section>
-<section id="what-changes-in-practice" class="level2">
-<h2 class="anchored" data-anchor-id="what-changes-in-practice">What changes in practice</h2>
-<ol type="1">
-<li><strong>NP1-only analyses, including the current paper: nothing to redo.</strong> The bias is shared by every probe, so differences between regions are preserved.</li>
-<li><strong>Mixing NP1 and NP2 (multi-area training set): harmonise the raw data before destriping.</strong> Otherwise the waveform features carry a hardware signature, and a model can partly learn the probe type instead of the region.</li>
-<li><strong>Harmonising changes the NP1 features too.</strong> A harmonised training set is a new feature release, and the models need to be retrained on it.</li>
-</ol>
-</section>
-<section id="implementation-and-data" class="level2">
-<h2 class="anchored" data-anchor-id="implementation-and-data">Implementation and data</h2>
+<section id="take-aways" class="level2">
+<h2 class="anchored" data-anchor-id="take-aways">Take-aways</h2>
 <ul>
-<li><code>ibldsp.harmonise</code> in ibl-neuropixel (branch <code>feature/curvelets-denoiser</code>, not merged yet): <code>harmonise</code>, <code>harmonisation_response</code>, <code>ap_filters</code>, <code>lf_filters</code>, and <code>TARGET_AP</code> / <code>TARGET_LF</code> with the nominal corners. Notes in <code>docs/neuropixels_filters.md</code>. Figure script: <code>scripts/figures.py</code>.</li>
-<li>Raw snippet corpus of the paper (2026_W50 features), extracted with <code>ibleatools-snippets</code> on SDSC Popeye: 1,049 NP1 insertions, 5,221 snippets of 5 s, raw int16 AP and LF. The per-insertion files total 226 GB (2.5-3.0× gzip compression) and are being merged into a single file, <code>~/ceph/ea/snippets/snippets_np1_2026_W50.h5</code>. Job: <code>sdsc-slurms/2026-12_snippet-corpus</code>. The harmonised copy will be a separate, versioned product.</li>
+<li>NP1-only analyses (the current paper) are self-consistent: every probe carries the same bias.</li>
+<li>Mixing NP1 and NP2 requires harmonising the raw data before destriping, which also changes the NP1 features.</li>
+<li>The corners must be measured first, from cross-spectrum phases on the benchmark recordings.</li>
+<li>Open: NP1 LF-AP delay (~1 ms, -90°; a linear fit gives -572 µs against the 1.2 ms shift used today), 3A AP high-pass state, and geometry invariance.</li>
 </ul>
-</section>
-<section id="open-questions" class="level2">
-<h2 class="anchored" data-anchor-id="open-questions">Open questions</h2>
-<ul>
-<li><strong>Measure the corners</strong>: NP1 AP high-pass and LF low-pass, and the NP1 and NP2 sub-Hz high-passes. Use cross-spectra on the benchmark recordings. Do they vary between probes, or between channels?</li>
-<li><strong>NP1 LF timing</strong>: the LF band lags AP by ~1 ms with an extra ~-90° phase shift. A linear fit of the AP-LF cross-spectrum phase over 300-1200 Hz gives -572 µs. The feature extraction currently shifts LF by 3 samples (1.2 ms). Once the LF low-pass is mirrored, what is left should be a pure delay, to be measured.</li>
-<li><strong>NP2 derived LF</strong>: the zero-phase 1 kHz low-pass of <code>NP2Converter</code> has no phase, but its magnitude differs from the NP1 analog LF chain. This matters little below 300 Hz, the band the LF features use.</li>
-<li><strong>3A probes</strong>: their <code>imroTbl</code> doesn’t record the AP high-pass state. Check that it is on.</li>
-<li><strong>Geometry invariance</strong>: the next layer, for transforms that do not depend on the channel layout.</li>
-</ul>
+<p>Code: <code>ibldsp.harmonise</code> and <code>docs/neuropixels_filters.md</code> in ibl-neuropixel (branch <code>feature/curvelets-denoiser</code>). Figures: <code>scripts/figures.py</code>.</p>
 
 
 <!-- -->
@@ -1020,168 +962,77 @@ Table&nbsp;2: NP1 against NP2 peak / trough mismatch (<a href="figures/corner_se
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "NP1 / NP2 Pipeline Invariance: Zero-Phase Harmonisation of the Analog Filters"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 removes the phase and makes both identical."</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 makes both identical."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-12-19"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Olivier Winter"</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [electrophysiology, Neuropixels, NP1, NP2, waveforms, preprocessing, ephys-atlas]</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>The ephys atlas is trained on NP1 recordings, and the next training sets add NP2, mostly from the multi-area project.</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>The two probe generations filter the signal differently before digitisation. NP1 high-passes the AP band at ~300 Hz with</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>an analog first-order filter, while NP2 records the full band. These analog filters are causal, so they change the phase</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>of the signal and therefore the shape of the waveforms. This report quantifies the effect on spike shape and describes</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>a harmonisation that removes it: <span class="in">`ibldsp.harmonise`</span>.</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>This report only covers the per-channel temporal response. Invariance to the probe geometry (NP1 checkerboard versus NP2</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>grid, channel pitch, shanks) is the next layer and is not addressed here.</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## Take-away</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**With the current pipeline, the same spike looks different on NP1 and NP2.** For a synthetic spike, the peak / trough</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  ratio is 0.68 on NP1 against 0.47 on NP2 (+44 %), and the trough is 15 % smaller on NP1. This comes from the</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  hardware alone.</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Zero-phase harmonisation makes both identical.** It runs each NP1 analog filter backwards in time (the mirror</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  filter), and runs the same filter forwards and backwards on NP2. Both probes then have the same zero-phase response,</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  and nothing is deconvolved.</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**NP1-only results are not affected.** Every NP1 probe carries the same distortion, so comparisons within NP1 hold.</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  Absolute waveform-shape values (peak / trough, slopes) are biased by the hardware filter.</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The corner frequency matters.** Harmonising with the nominal 300 Hz when the true corner is 200 or 400 Hz leaves a</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  ~9 % mismatch, against 31-55 % without harmonisation. The corners must be measured before harmonising real data.</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="fu">## The analog filters</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>From the manufacturer's specifications (full notes in</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">`ibl-neuropixel/docs/neuropixels_filters.md`</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel)</span>):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Analog filters</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>All stages are first-order (single-pole RC), so they are causal and shift the phase.</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Band <span class="pp">|</span> NP1 (3A, 3B, NHP long) <span class="pp">|</span> NP2 (2.1, 2.4, quad base) <span class="pp">|</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> AP <span class="pp">|</span> HP &lt; 0.5 Hz, **HP ~300 Hz** (per channel, <span class="in">`imroTbl`</span> apFilt), LP ~10 kHz <span class="pp">|</span> full band: HP 0.5 Hz (0.1-1 Hz allowed), LP ~10 kHz <span class="pp">|</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> LF <span class="pp">|</span> HP &lt; 0.5 Hz, **LP ~500 Hz** <span class="pp">|</span> derived offline: zero-phase 1 kHz LP, decimated ×12 <span class="pp">|</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Sampling <span class="pp">|</span> AP 30 kHz, LF 2.5 kHz <span class="pp">|</span> 30 kHz <span class="pp">|</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ADC <span class="pp">|</span> 10 bits, ±5 mVpp, gain 50-3000 <span class="pp">|</span> 12 bits, 10 mVpp, gain 100 <span class="pp">|</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>: Neuropixels front ends, from the specifications. {#tbl-filters}</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Effect on a spike</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>![The same synthetic spike recorded through simulated NP1 (solid) and NP2 (dashed) front ends, then high-passed at</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>300 Hz as in <span class="in">`destripe`</span>.](figures/spike_waveforms.png){#fig-spike}</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> Trough <span class="pp">|</span> Peak / trough <span class="pp">|</span> Trough to peak <span class="pp">|</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1, current pipeline <span class="pp">|</span> -74.7 µV <span class="pp">|</span> **0.68** <span class="pp">|</span> 0.33 ms <span class="pp">|</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP2, current pipeline <span class="pp">|</span> -88.1 µV <span class="pp">|</span> **0.47** <span class="pp">|</span> 0.40 ms <span class="pp">|</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1 and NP2, harmonised <span class="pp">|</span> -80.2 µV <span class="pp">|</span> 0.47 <span class="pp">|</span> 0.37 ms <span class="pp">|</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>: Waveform features of @fig-spike. The front ends are causal IIR filters at 8× oversampling. {#tbl-spike}</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Zero-phase harmonisation</span></span>
 <span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> NP1 (3A, 3B, NHP long) <span class="pp">|</span> NP2 (2.1, 2.4, quad base) <span class="pp">|</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Bandwidth <span class="pp">|</span> AP 0.3-10 kHz, LF 0.5-500 Hz <span class="pp">|</span> 0.5 Hz-10 kHz (full band) <span class="pp">|</span></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Sampling <span class="pp">|</span> AP 30 kHz, LF 2.5 kHz <span class="pp">|</span> 30 kHz, LF derived offline <span class="pp">|</span></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ADC, range <span class="pp">|</span> 10 bits, ±5 mVpp, gain 50-3000 <span class="pp">|</span> 12 bits, 10 mVpp, gain 100 <span class="pp">|</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>Every stage is a first-order (single-pole RC) filter:</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Band <span class="pp">|</span> Stages <span class="pp">|</span></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1 AP, high-pass on (default, <span class="in">`imroTbl`</span> apFilt = 1) <span class="pp">|</span> HP &lt; 0.5 Hz, HP ~300 Hz, LP ~10 kHz <span class="pp">|</span></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1 AP, high-pass off (apFilt = 0) <span class="pp">|</span> HP &lt; 0.5 Hz, LP ~10 kHz <span class="pp">|</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1 LF <span class="pp">|</span> HP &lt; 0.5 Hz, LP ~500 Hz <span class="pp">|</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP2 full band <span class="pp">|</span> HP 0.5 Hz design value (0.1-1 Hz allowed), LP ~10 kHz <span class="pp">|</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>For each stage $H$, NP1 gets the mirror $\overline{H}$ (the filter run backwards in time) and NP2 gets $|H|^2$ (forwards and</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>backwards). Both end with $|H|^2$: zero phase, nothing deconvolved.</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Stage <span class="pp">|</span> NP1 <span class="pp">|</span> NP2 <span class="pp">|</span> Action <span class="pp">|</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> AP high-pass ~300 Hz <span class="pp">|</span> yes <span class="pp">|</span> no <span class="pp">|</span> mirror on NP1, forward-backward on NP2 <span class="pp">|</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> LF low-pass ~500 Hz <span class="pp">|</span> yes <span class="pp">|</span> no <span class="pp">|</span> mirror on NP1, forward-backward on NP2 derived LF <span class="pp">|</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> High-pass 0.5 Hz <span class="pp">|</span> yes <span class="pp">|</span> yes (0.1-1 Hz) <span class="pp">|</span> mirror on both, each with its own corner <span class="pp">|</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Low-pass ~10 kHz <span class="pp">|</span> yes <span class="pp">|</span> yes <span class="pp">|</span> not modelled: ~16 µs delay <span class="pp">|</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>: Harmonisation to the NP1 chain, <span class="in">`ibldsp.harmonise`</span>. {#tbl-harmonise}</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>![Analog responses at the nominal corners (left: magnitude, right: phase), and the harmonised AP response shared by</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>both probes (dashed).](figures/filter_responses.png){#fig-responses}</span>
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>NP2 has no LF band. <span class="in">`neuropixel.NP2Converter`</span> derives it with a zero-phase 1 kHz low-pass, then keeps one sample in 12</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>(see <span class="co">[</span><span class="ot">NP2 LFP anti-aliasing bug</span><span class="co">](../2026-11-np2-lfp-antialias/index.qmd)</span> for the history of that filter).</span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>A first-order filter shifts the phase by 45° at its corner, and by up to 90° far on the side it cuts. The 300 Hz NP1</span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>high-pass therefore moves the phase over the whole spike band, 300 Hz-3 kHz, where it is still 6-45°</span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>(@fig-responses).</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>![Analog responses with the nominal corners. **Left:** magnitude. **Right:** phase. The dashed line is the response</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>both probes have after harmonisation of the AP band: zero phase, and the squared magnitude of the NP1 chain.](figures/filter_responses.png){#fig-responses}</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="fu">## Sensitivity to the actual NP1 corner</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="al">![NP1 against NP2 peak / trough mismatch as a function of the actual NP1 AP high-pass corner.](figures/corner_sensitivity.png)</span>{#fig-corner}</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Actual NP1 corner <span class="pp">|</span> 150 Hz <span class="pp">|</span> 200 Hz <span class="pp">|</span> 250 Hz <span class="pp">|</span> 300 Hz <span class="pp">|</span> 350 Hz <span class="pp">|</span> 400 Hz <span class="pp">|</span> 500 Hz <span class="pp">|</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|---|---|---|</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Current pipeline <span class="pp">|</span> +23 % <span class="pp">|</span> +31 % <span class="pp">|</span> +38 % <span class="pp">|</span> +44 % <span class="pp">|</span> +50 % <span class="pp">|</span> +55 % <span class="pp">|</span> +65 % <span class="pp">|</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Harmonised, 300 Hz model <span class="pp">|</span> -15 % <span class="pp">|</span> -9 % <span class="pp">|</span> -5 % <span class="pp">|</span> 0 % <span class="pp">|</span> +5 % <span class="pp">|</span> +9 % <span class="pp">|</span> +17 % <span class="pp">|</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Harmonised, measured corner <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span></span>
 <span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="fu">## Zero-phase harmonisation</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>: Mismatch of @fig-corner. {#tbl-corner}</span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>For a first-order stage with response $H$:</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Take-aways</span></span>
 <span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>running $H$ backwards in time on a recording that went through it forwards gives $H \cdot \overline{H} = |H|^2$, with</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>  zero phase (the **mirror** filter);</span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>running $H$ forwards and backwards on a recording that lacks it also gives $|H|^2$ (the **double** filter).</span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>Both probes then share the same zero-phase response $|H|^2$. Nothing is inverted, so noise is not amplified. The target</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>is the NP1 chain, because the models are trained on NP1 and every NP1 stage then only needs its mirror.</span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Stage <span class="pp">|</span> NP1 <span class="pp">|</span> NP2 <span class="pp">|</span> Action <span class="pp">|</span></span>
-<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> AP high-pass, ~300 Hz <span class="pp">|</span> yes <span class="pp">|</span> no <span class="pp">|</span> mirror on NP1, forward-backward on NP2 <span class="pp">|</span></span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> LF low-pass, ~500 Hz <span class="pp">|</span> yes <span class="pp">|</span> no (LF derived) <span class="pp">|</span> mirror on NP1, forward-backward on NP2 derived LF <span class="pp">|</span></span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> High-pass, 0.5 Hz (NP2: 0.1-1 Hz) <span class="pp">|</span> yes <span class="pp">|</span> yes <span class="pp">|</span> mirror on both, with each probe's own corner <span class="pp">|</span></span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Low-pass, ~10 kHz <span class="pp">|</span> yes <span class="pp">|</span> yes <span class="pp">|</span> not modelled: ~16 µs delay, half a sample at 30 kHz <span class="pp">|</span></span>
-<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>The implementation filters in the frequency domain with the exact analog responses, so there is no bilinear</span>
-<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>approximation. A stage present on the probe with response $H_p$ is multiplied by $|H_t|^2 / H_p$, where $H_t$ is the</span>
-<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>target response. This equals $\overline{H_t}$ when the probe corner is the target corner. It also handles a probe corner</span>
-<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>that differs from the target, such as NP2's 0.1-1 Hz high-pass, and it stays bounded for first-order stages. The NP1 AP</span>
-<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>high-pass can be switched on or off for each channel, and <span class="in">`ap_filters(meta)`</span> reads that flag from <span class="in">`imroTbl`</span>. 3A tables</span>
-<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>have no flag, so the filter is assumed on.</span>
-<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>The mirror filter runs backwards in time, so the end of a window needs data after it. The 0.5 Hz stage has a 0.32 s time</span>
-<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>constant: read ~1.6 s of margin on each side of a snippet and crop it after harmonising.</span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="fu">## Effect on a spike</span></span>
-<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>I simulated one biphasic extracellular spike (a sharp 150 µs trough followed by a slower positive phase) and recorded</span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>it through an NP1 front end (causal 300 Hz high-pass) and an NP2 front end (none). The front ends are causal first-order</span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>IIR filters run at 8× oversampling, which stands in for the analog circuit, followed by the same decimation to 30 kHz</span>
-<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>on both probes. Both outputs then go through the 300 Hz zero-phase high-pass of <span class="in">`ibldsp.voltage.destripe`</span>, as in the</span>
-<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>current feature pipeline.</span>
-<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>![The same spike through NP1 (solid) and NP2 (dashed) front ends. **Left:** current pipeline: NP1 has a higher peak, a</span>
-<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>smaller trough and a faster repolarisation. **Right:** harmonised: the two traces overlap.](figures/spike_waveforms.png){#fig-spike}</span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> Trough <span class="pp">|</span> Peak / trough <span class="pp">|</span> Trough to peak <span class="pp">|</span></span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1, current pipeline <span class="pp">|</span> -74.7 µV <span class="pp">|</span> 0.68 <span class="pp">|</span> 0.33 ms <span class="pp">|</span></span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP2, current pipeline <span class="pp">|</span> -88.1 µV <span class="pp">|</span> 0.47 <span class="pp">|</span> 0.40 ms <span class="pp">|</span></span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1 and NP2, harmonised <span class="pp">|</span> -80.2 µV <span class="pp">|</span> 0.47 <span class="pp">|</span> 0.37 ms <span class="pp">|</span></span>
-<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>: Waveform features of the synthetic spike (<span class="co">[</span><span class="ot">`figures/spike_table.csv`</span><span class="co">](figures/spike_table.csv)</span>). {#tbl-spike}</span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>The harmonised waveform is close to the current NP2 one in shape, because NP2 has no causal filter in the spike band.</span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>The two harmonised waveforms agree to machine precision when the hardware is simulated exactly, and to better than 1 %</span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>with the oversampled causal simulation (unit tests of <span class="in">`ibldsp.harmonise`</span>).</span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="fu">## How much the corner matters</span></span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>The NP1 corner is only specified as "0.3 kHz" and has not been measured on our probes. @fig-corner varies the true NP1</span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>corner and measures the NP1 against NP2 mismatch of the peak / trough ratio for three pipelines.</span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>![NP1 against NP2 peak / trough mismatch as a function of the actual NP1 high-pass corner. **Blue:** current pipeline.</span>
-<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>**Orange:** harmonised with the nominal 300 Hz model. **Green:** harmonised with the measured corner, used both to mirror</span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>NP1 and as the target for NP2.](figures/corner_sensitivity.png){#fig-corner}</span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Actual NP1 corner <span class="pp">|</span> 150 Hz <span class="pp">|</span> 200 Hz <span class="pp">|</span> 250 Hz <span class="pp">|</span> 300 Hz <span class="pp">|</span> 350 Hz <span class="pp">|</span> 400 Hz <span class="pp">|</span> 500 Hz <span class="pp">|</span></span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|---|---|---|</span></span>
-<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Current pipeline <span class="pp">|</span> +23 % <span class="pp">|</span> +31 % <span class="pp">|</span> +38 % <span class="pp">|</span> +44 % <span class="pp">|</span> +50 % <span class="pp">|</span> +55 % <span class="pp">|</span> +65 % <span class="pp">|</span></span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Harmonised, 300 Hz model <span class="pp">|</span> -15 % <span class="pp">|</span> -9 % <span class="pp">|</span> -5 % <span class="pp">|</span> 0 % <span class="pp">|</span> +5 % <span class="pp">|</span> +9 % <span class="pp">|</span> +17 % <span class="pp">|</span></span>
-<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Harmonised, measured corner <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span> 0 % <span class="pp">|</span></span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a>: NP1 against NP2 peak / trough mismatch (<span class="co">[</span><span class="ot">`figures/corner_sensitivity.csv`</span><span class="co">](figures/corner_sensitivity.csv)</span>). {#tbl-corner}</span>
-<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>Harmonising with a wrong corner still removes most of the mismatch. The mismatch goes to zero only with the measured</span>
-<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a>corner. The corners can be measured from the phase of cross-spectra: the phase of the cross-spectrum of two recordings</span>
-<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>of the same signal is the difference of their filter phases. On a synthetic pair of 0.5 and 0.876 Hz high-passes, a fit</span>
-<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>of that difference recovers 0.500 and 0.875 Hz.</span>
-<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="fu">## What changes in practice</span></span>
-<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**NP1-only analyses, including the current paper: nothing to redo.** The bias is shared by every probe, so</span>
-<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>   differences between regions are preserved.</span>
-<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Mixing NP1 and NP2 (multi-area training set): harmonise the raw data before destriping.** Otherwise the waveform</span>
-<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a>   features carry a hardware signature, and a model can partly learn the probe type instead of the region.</span>
-<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Harmonising changes the NP1 features too.** A harmonised training set is a new feature release, and the models</span>
-<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a>   need to be retrained on it.</span>
-<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation and data</span></span>
-<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`ibldsp.harmonise`</span> in ibl-neuropixel (branch <span class="in">`feature/curvelets-denoiser`</span>, not merged yet): <span class="in">`harmonise`</span>,</span>
-<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a>  <span class="in">`harmonisation_response`</span>, <span class="in">`ap_filters`</span>, <span class="in">`lf_filters`</span>, and <span class="in">`TARGET_AP`</span> / <span class="in">`TARGET_LF`</span> with the nominal corners. Notes in</span>
-<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>  <span class="in">`docs/neuropixels_filters.md`</span>. Figure script: <span class="in">`scripts/figures.py`</span>.</span>
-<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Raw snippet corpus of the paper (2026_W50 features), extracted with <span class="in">`ibleatools-snippets`</span> on SDSC Popeye: 1,049 NP1</span>
-<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a>  insertions, 5,221 snippets of 5 s, raw int16 AP and LF. The per-insertion files total 226 GB (2.5-3.0× gzip</span>
-<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a>  compression) and are being merged into a single file, <span class="in">`~/ceph/ea/snippets/snippets_np1_2026_W50.h5`</span>. Job:</span>
-<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a>  <span class="in">`sdsc-slurms/2026-12_snippet-corpus`</span>. The harmonised copy will be a separate, versioned product.</span>
-<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a><span class="fu">## Open questions</span></span>
-<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Measure the corners**: NP1 AP high-pass and LF low-pass, and the NP1 and NP2 sub-Hz high-passes. Use cross-spectra</span>
-<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a>  on the benchmark recordings. Do they vary between probes, or between channels?</span>
-<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**NP1 LF timing**: the LF band lags AP by ~1 ms with an extra ~-90° phase shift. A linear fit of the AP-LF</span>
-<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a>  cross-spectrum phase over 300-1200 Hz gives -572 µs. The feature extraction currently shifts LF by 3 samples</span>
-<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a>  (1.2 ms). Once the LF low-pass is mirrored, what is left should be a pure delay, to be measured.</span>
-<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**NP2 derived LF**: the zero-phase 1 kHz low-pass of <span class="in">`NP2Converter`</span> has no phase, but its magnitude differs from the</span>
-<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a>  NP1 analog LF chain. This matters little below 300 Hz, the band the LF features use.</span>
-<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**3A probes**: their <span class="in">`imroTbl`</span> doesn't record the AP high-pass state. Check that it is on.</span>
-<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Geometry invariance**: the next layer, for transforms that do not depend on the channel layout.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>NP1-only analyses (the current paper) are self-consistent: every probe carries the same bias.</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Mixing NP1 and NP2 requires harmonising the raw data before destriping, which also changes the NP1 features.</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The corners must be measured first, from cross-spectrum phases on the benchmark recordings.</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Open: NP1 LF-AP delay (~1 ms, -90°; a linear fit gives -572 µs against the 1.2 ms shift used today), 3A AP high-pass</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>  state, and geometry invariance.</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>Code: <span class="in">`ibldsp.harmonise`</span> and <span class="in">`docs/neuropixels_filters.md`</span> in ibl-neuropixel (branch <span class="in">`feature/curvelets-denoiser`</span>).</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>Figures: <span class="in">`scripts/figures.py`</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
