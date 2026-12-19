@@ -8,9 +8,9 @@
 
 <meta name="author" content="Olivier Winter">
 <meta name="dcterms.date" content="2026-12-19">
-<meta name="description" content="NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 makes both identical.">
+<meta name="description" content="NP1 and NP2 differ in their analog filters and in their site layout. Zero-phase filter harmonisation and a curvelet transform on a common physical grid make one spike look the same on both.">
 
-<title>NP1 / NP2 Pipeline Invariance: Zero-Phase Harmonisation of the Analog Filters – Analysis Hub</title>
+<title>NP1 / NP2 Pipeline Invariance: Analog Filters and Probe Geometry – Analysis Hub</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -197,6 +197,7 @@ window.Quarto = {
   <li><a href="#effect-on-a-spike" id="toc-effect-on-a-spike" class="nav-link" data-scroll-target="#effect-on-a-spike">Effect on a spike</a></li>
   <li><a href="#zero-phase-harmonisation" id="toc-zero-phase-harmonisation" class="nav-link" data-scroll-target="#zero-phase-harmonisation">Zero-phase harmonisation</a></li>
   <li><a href="#sensitivity-to-the-actual-np1-corner" id="toc-sensitivity-to-the-actual-np1-corner" class="nav-link" data-scroll-target="#sensitivity-to-the-actual-np1-corner">Sensitivity to the actual NP1 corner</a></li>
+  <li><a href="#geometry-invariant-curvelets" id="toc-geometry-invariant-curvelets" class="nav-link" data-scroll-target="#geometry-invariant-curvelets">Geometry-invariant curvelets</a></li>
   <li><a href="#take-aways" id="toc-take-aways" class="nav-link" data-scroll-target="#take-aways">Take-aways</a></li>
   </ul>
 </nav>
@@ -206,7 +207,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">NP1 / NP2 Pipeline Invariance: Zero-Phase Harmonisation of the Analog Filters</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">NP1 / NP2 Pipeline Invariance: Analog Filters and Probe Geometry</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
   <div class="quarto-categories">
     <div class="quarto-category">electrophysiology</div>
     <div class="quarto-category">Neuropixels</div>
@@ -214,13 +215,14 @@ window.Quarto = {
     <div class="quarto-category">NP2</div>
     <div class="quarto-category">waveforms</div>
     <div class="quarto-category">preprocessing</div>
+    <div class="quarto-category">curvelets</div>
     <div class="quarto-category">ephys-atlas</div>
   </div>
   </div>
 
 <div>
   <div class="description">
-    NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 makes both identical.
+    NP1 and NP2 differ in their analog filters and in their site layout. Zero-phase filter harmonisation and a curvelet transform on a common physical grid make one spike look the same on both.
   </div>
 </div>
 
@@ -493,15 +495,142 @@ Table&nbsp;4: Mismatch of <a href="#fig-corner" class="quarto-xref">Figure&nbsp;
 </figure>
 </div>
 </section>
+<section id="geometry-invariant-curvelets" class="level2">
+<h2 class="anchored" data-anchor-id="geometry-invariant-curvelets">Geometry-invariant curvelets</h2>
+<p>NP1 has rows of 2 sites every 20 µm on 4 staggered columns; NP2 has rows of 2 sites every 15 µm on 2 aligned columns. A curvelet transform on the channels tiles depth frequency in cycles per channel, so the same spike lands in different coefficients on each probe. <code>GeometryInvariantUDCT</code> puts both probes on one physical grid before the transform:</p>
+<ol type="1">
+<li>per row, the 2 sites become their mean <strong>C</strong> and the lateral gradient <strong>G</strong> = (s₁ − s₂) / 32 µm (both probes have their pairs 32 µm apart);</li>
+<li>C and G are resampled (band-limited sinc) onto a grid every 20 µm from the tip;</li>
+<li>the grid is mirror-padded by 320 µm at both ends, then transformed (UDCT).</li>
+</ol>
+<p>Every step is linear and invertible. A wedge then covers the same band in Hz and cycles/mm, and a coefficient sits at the same depth, on any probe.</p>
+<div id="fig-geometry" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-geometry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/geometry_images.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: The same L5 pyramidal neuron, recorded on 32 rows of each probe (middle) and as C on the common grid (right). On rows, NP2 spreads the spike over a third more rows than NP1."><img src="figures/geometry_images.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-geometry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The same L5 pyramidal neuron, recorded on 32 rows of each probe (middle) and as C on the common grid (right). On rows, NP2 spreads the spike over a third more rows than NP1.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-geometry" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-geometry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Relative L2 errors on 4 biophysical neurons (L5 and CA1 pyramidal, Purkinje, fast-spiking basket) at 80 random positions and orientations, exact line-source fields on full shanks.
+</figcaption>
+<div aria-describedby="tbl-geometry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NP1 round trip</td>
+<td>exact (2·10⁻¹⁵)</td>
+</tr>
+<tr class="even">
+<td>NP2 round trip</td>
+<td>0.9 % median, 5 % max (loses only its 25–33 cycles/mm band)</td>
+</tr>
+<tr class="odd">
+<td>C, NP1 vs NP2, UDCT on each probe’s rows</td>
+<td>38 %</td>
+</tr>
+<tr class="even">
+<td><strong>C, NP1 vs NP2, common band</strong></td>
+<td><strong>3.6 %</strong></td>
+</tr>
+<tr class="odd">
+<td>G, NP1 vs NP2, common band</td>
+<td>17 %</td>
+</tr>
+<tr class="even">
+<td>C, NP1 vs NP2, wedges above the common band</td>
+<td>139 %</td>
+</tr>
+<tr class="odd">
+<td>Energy of C in the common band</td>
+<td>99.7 %</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="fig-wedges" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-wedges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/geometry_wedges.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: NP1 against NP2 error per wedge, at the wedge’s centre frequency. Below 12.5 cycles/mm, C transfers between probes; above, NP1’s stagger aliases the lateral gradient and the coefficients don’t."><img src="figures/geometry_wedges.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wedges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: NP1 against NP2 error per wedge, at the wedge’s centre frequency. Below 12.5 cycles/mm, C transfers between probes; above, NP1’s stagger aliases the lateral gradient and the coefficients don’t.
+</figcaption>
+</figure>
+</div>
+<p>Models should read only the <strong>common band</strong> (27 of 43 wedges, below 12.5 cycles/mm) and the coefficients <strong>inside the probe</strong>; the others are kept for the inverse. G is less transferable than C because the lateral centre of a row differs between the probes (NP1 alternates between 27 and 43 µm, NP2 sits at 43 µm): whether it helps a model has to be tested.</p>
+<p>The UDCT is periodic, so without padding the top of the probe wraps onto the bottom:</p>
+<div id="tbl-edges" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-edges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Edge effects, NP1, neuron 140 µm below the top of the probe.
+</figcaption>
+<div aria-describedby="tbl-edges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mirror padding</th>
+<th>0</th>
+<th>160 µm</th>
+<th><strong>320 µm</strong></th>
+<th>640 µm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Energy of a top neuron leaking onto the bottom 600 µm</td>
+<td>16 %</td>
+<td>2.2 %</td>
+<td><strong>0.2 %</strong></td>
+<td>0.04 %</td>
+</tr>
+<tr class="even">
+<td>Coefficients vs UDCT on the channels</td>
+<td>1.00×</td>
+<td>1.08×</td>
+<td><strong>1.17×</strong></td>
+<td>1.33×</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
 <section id="take-aways" class="level2">
 <h2 class="anchored" data-anchor-id="take-aways">Take-aways</h2>
 <ul>
 <li>NP1-only analyses (the current paper) are self-consistent: every probe carries the same bias.</li>
 <li>Mixing NP1 and NP2 requires harmonising the raw data before destriping, which also changes the NP1 features.</li>
 <li>The corners must be measured first, from cross-spectrum phases on the benchmark recordings.</li>
-<li>Open: NP1 LF-AP delay (~1 ms, -90°; a linear fit gives -572 µs against the 1.2 ms shift used today), 3A AP high-pass state, and geometry invariance.</li>
+<li>Geometry is solved for models working on curvelets: on the common grid, NP1 and NP2 coefficients agree to 3.6 % in the common band, against 38 % on each probe’s own rows, and the transform stays exactly invertible on NP1.</li>
+<li>Open: NP1 LF-AP delay (~1 ms, -90°; a linear fit gives -572 µs against the 1.2 ms shift used today), 3A AP high-pass state, whether G carries useful information, and bad channels (a dead site breaks its row’s C / G pair).</li>
 </ul>
-<p>Code: <code>ibldsp.harmonise</code> and <code>docs/neuropixels_filters.md</code> in ibl-neuropixel (branch <code>feature/curvelets-denoiser</code>). Figures: <code>scripts/figures.py</code>.</p>
+<p>Code in ibl-neuropixel: <code>ibldsp.curvelets.GeometryInvariantUDCT</code> (<a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/110">#110</a>), <code>ibldsp.harmonise</code> and <code>docs/neuropixels_filters.md</code> (<a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/111">#111</a>). Figures: <code>scripts/figures.py</code> (filters) and <code>scripts/geometry_invariance.py</code> (geometry).</p>
 
 
 <!-- -->
@@ -961,11 +1090,11 @@ Table&nbsp;4: Mismatch of <a href="#fig-corner" class="quarto-xref">Figure&nbsp;
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "NP1 / NP2 Pipeline Invariance: Zero-Phase Harmonisation of the Analog Filters"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 makes both identical."</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "NP1 / NP2 Pipeline Invariance: Analog Filters and Probe Geometry"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "NP1 and NP2 differ in their analog filters and in their site layout. Zero-phase filter harmonisation and a curvelet transform on a common physical grid make one spike look the same on both."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-12-19"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Olivier Winter"</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [electrophysiology, Neuropixels, NP1, NP2, waveforms, preprocessing, ephys-atlas]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [electrophysiology, Neuropixels, NP1, NP2, waveforms, preprocessing, curvelets, ephys-atlas]</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Analog filters</span></span>
@@ -1023,16 +1152,68 @@ Table&nbsp;4: Mismatch of <a href="#fig-corner" class="quarto-xref">Figure&nbsp;
 <span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>: Mismatch of @fig-corner. {#tbl-corner}</span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Take-aways</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Geometry-invariant curvelets</span></span>
 <span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>NP1-only analyses (the current paper) are self-consistent: every probe carries the same bias.</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Mixing NP1 and NP2 requires harmonising the raw data before destriping, which also changes the NP1 features.</span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The corners must be measured first, from cross-spectrum phases on the benchmark recordings.</span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Open: NP1 LF-AP delay (~1 ms, -90°; a linear fit gives -572 µs against the 1.2 ms shift used today), 3A AP high-pass</span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>  state, and geometry invariance.</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>Code: <span class="in">`ibldsp.harmonise`</span> and <span class="in">`docs/neuropixels_filters.md`</span> in ibl-neuropixel (branch <span class="in">`feature/curvelets-denoiser`</span>).</span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>Figures: <span class="in">`scripts/figures.py`</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>NP1 has rows of 2 sites every 20 µm on 4 staggered columns; NP2 has rows of 2 sites every 15 µm on 2 aligned columns.</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>A curvelet transform on the channels tiles depth frequency in cycles per channel, so the same spike lands in</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>different coefficients on each probe. <span class="in">`GeometryInvariantUDCT`</span> puts both probes on one physical grid before the</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>transform:</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>per row, the 2 sites become their mean **C** and the lateral gradient **G** = (s₁ − s₂) / 32 µm (both probes have</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>   their pairs 32 µm apart);</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>C and G are resampled (band-limited sinc) onto a grid every 20 µm from the tip;</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>the grid is mirror-padded by 320 µm at both ends, then transformed (UDCT).</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>Every step is linear and invertible. A wedge then covers the same band in Hz and cycles/mm, and a coefficient sits at</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>the same depth, on any probe.</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>![The same L5 pyramidal neuron, recorded on 32 rows of each probe (middle) and as C on the common grid (right). On</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>rows, NP2 spreads the spike over a third more rows than NP1.](figures/geometry_images.png){#fig-geometry}</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> Value <span class="pp">|</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP1 round trip <span class="pp">|</span> exact (2·10⁻¹⁵) <span class="pp">|</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP2 round trip <span class="pp">|</span> 0.9 % median, 5 % max (loses only its 25–33 cycles/mm band) <span class="pp">|</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> C, NP1 vs NP2, UDCT on each probe's rows <span class="pp">|</span> 38 % <span class="pp">|</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **C, NP1 vs NP2, common band** | **3.6 %** <span class="pp">|</span></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> G, NP1 vs NP2, common band <span class="pp">|</span> 17 % <span class="pp">|</span></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> C, NP1 vs NP2, wedges above the common band <span class="pp">|</span> 139 % <span class="pp">|</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Energy of C in the common band <span class="pp">|</span> 99.7 % <span class="pp">|</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>: Relative L2 errors on 4 biophysical neurons (L5 and CA1 pyramidal, Purkinje, fast-spiking basket) at 80 random</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>positions and orientations, exact line-source fields on full shanks. {#tbl-geometry}</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>![NP1 against NP2 error per wedge, at the wedge's centre frequency. Below 12.5 cycles/mm, C transfers between</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>probes; above, NP1's stagger aliases the lateral gradient and the coefficients don't.](figures/geometry_wedges.png){#fig-wedges}</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>Models should read only the **common band** (27 of 43 wedges, below 12.5 cycles/mm) and the coefficients **inside the</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>probe**; the others are kept for the inverse. G is less transferable than C because the lateral centre of a row</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>differs between the probes (NP1 alternates between 27 and 43 µm, NP2 sits at 43 µm): whether it helps a model has</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>to be tested.</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>The UDCT is periodic, so without padding the top of the probe wraps onto the bottom:</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Mirror padding <span class="pp">|</span> 0 <span class="pp">|</span> 160 µm <span class="pp">|</span> **320 µm** <span class="pp">|</span> 640 µm <span class="pp">|</span></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Energy of a top neuron leaking onto the bottom 600 µm <span class="pp">|</span> 16 % <span class="pp">|</span> 2.2 % <span class="pp">|</span> **0.2 %** <span class="pp">|</span> 0.04 % <span class="pp">|</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Coefficients vs UDCT on the channels <span class="pp">|</span> 1.00× <span class="pp">|</span> 1.08× <span class="pp">|</span> **1.17×** <span class="pp">|</span> 1.33× <span class="pp">|</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>: Edge effects, NP1, neuron 140 µm below the top of the probe. {#tbl-edges}</span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="fu">## Take-aways</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>NP1-only analyses (the current paper) are self-consistent: every probe carries the same bias.</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Mixing NP1 and NP2 requires harmonising the raw data before destriping, which also changes the NP1 features.</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The corners must be measured first, from cross-spectrum phases on the benchmark recordings.</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Geometry is solved for models working on curvelets: on the common grid, NP1 and NP2 coefficients agree to 3.6 % in</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>  the common band, against 38 % on each probe's own rows, and the transform stays exactly invertible on NP1.</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Open: NP1 LF-AP delay (~1 ms, -90°; a linear fit gives -572 µs against the 1.2 ms shift used today), 3A AP high-pass</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>  state, whether G carries useful information, and bad channels (a dead site breaks its row's C / G pair).</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>Code in ibl-neuropixel: <span class="in">`ibldsp.curvelets.GeometryInvariantUDCT`</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>(<span class="co">[</span><span class="ot">#110</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/110)</span>), <span class="in">`ibldsp.harmonise`</span> and</span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="in">`docs/neuropixels_filters.md`</span> (<span class="co">[</span><span class="ot">#111</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/111)</span>).</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>Figures: <span class="in">`scripts/figures.py`</span> (filters) and <span class="in">`scripts/geometry_invariance.py`</span> (geometry).</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

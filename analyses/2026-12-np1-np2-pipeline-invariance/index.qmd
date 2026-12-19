@@ -1,9 +1,9 @@
 ---
-title: "NP1 / NP2 Pipeline Invariance: Zero-Phase Harmonisation of the Analog Filters"
-description: "NP1 and NP2 front ends filter differently, so one spike looks different on each. Mirroring the NP1 analog filters and doubling them on NP2 makes both identical."
+title: "NP1 / NP2 Pipeline Invariance: Analog Filters and Probe Geometry"
+description: "NP1 and NP2 differ in their analog filters and in their site layout. Zero-phase filter harmonisation and a curvelet transform on a common physical grid make one spike look the same on both."
 date: "2026-12-19"
 author: "Olivier Winter"
-categories: [electrophysiology, Neuropixels, NP1, NP2, waveforms, preprocessing, ephys-atlas]
+categories: [electrophysiology, Neuropixels, NP1, NP2, waveforms, preprocessing, curvelets, ephys-atlas]
 ---
 
 ## Analog filters
@@ -61,13 +61,65 @@ both probes (dashed).](figures/filter_responses.png){#fig-responses}
 
 : Mismatch of @fig-corner. {#tbl-corner}
 
+## Geometry-invariant curvelets
+
+NP1 has rows of 2 sites every 20 µm on 4 staggered columns; NP2 has rows of 2 sites every 15 µm on 2 aligned columns.
+A curvelet transform on the channels tiles depth frequency in cycles per channel, so the same spike lands in
+different coefficients on each probe. `GeometryInvariantUDCT` puts both probes on one physical grid before the
+transform:
+
+1. per row, the 2 sites become their mean **C** and the lateral gradient **G** = (s₁ − s₂) / 32 µm (both probes have
+   their pairs 32 µm apart);
+2. C and G are resampled (band-limited sinc) onto a grid every 20 µm from the tip;
+3. the grid is mirror-padded by 320 µm at both ends, then transformed (UDCT).
+
+Every step is linear and invertible. A wedge then covers the same band in Hz and cycles/mm, and a coefficient sits at
+the same depth, on any probe.
+
+![The same L5 pyramidal neuron, recorded on 32 rows of each probe (middle) and as C on the common grid (right). On
+rows, NP2 spreads the spike over a third more rows than NP1.](figures/geometry_images.png){#fig-geometry}
+
+| | Value |
+|---|---|
+| NP1 round trip | exact (2·10⁻¹⁵) |
+| NP2 round trip | 0.9 % median, 5 % max (loses only its 25–33 cycles/mm band) |
+| C, NP1 vs NP2, UDCT on each probe's rows | 38 % |
+| **C, NP1 vs NP2, common band** | **3.6 %** |
+| G, NP1 vs NP2, common band | 17 % |
+| C, NP1 vs NP2, wedges above the common band | 139 % |
+| Energy of C in the common band | 99.7 % |
+
+: Relative L2 errors on 4 biophysical neurons (L5 and CA1 pyramidal, Purkinje, fast-spiking basket) at 80 random
+positions and orientations, exact line-source fields on full shanks. {#tbl-geometry}
+
+![NP1 against NP2 error per wedge, at the wedge's centre frequency. Below 12.5 cycles/mm, C transfers between
+probes; above, NP1's stagger aliases the lateral gradient and the coefficients don't.](figures/geometry_wedges.png){#fig-wedges}
+
+Models should read only the **common band** (27 of 43 wedges, below 12.5 cycles/mm) and the coefficients **inside the
+probe**; the others are kept for the inverse. G is less transferable than C because the lateral centre of a row
+differs between the probes (NP1 alternates between 27 and 43 µm, NP2 sits at 43 µm): whether it helps a model has
+to be tested.
+
+The UDCT is periodic, so without padding the top of the probe wraps onto the bottom:
+
+| Mirror padding | 0 | 160 µm | **320 µm** | 640 µm |
+|---|---|---|---|---|
+| Energy of a top neuron leaking onto the bottom 600 µm | 16 % | 2.2 % | **0.2 %** | 0.04 % |
+| Coefficients vs UDCT on the channels | 1.00× | 1.08× | **1.17×** | 1.33× |
+
+: Edge effects, NP1, neuron 140 µm below the top of the probe. {#tbl-edges}
+
 ## Take-aways
 
 - NP1-only analyses (the current paper) are self-consistent: every probe carries the same bias.
 - Mixing NP1 and NP2 requires harmonising the raw data before destriping, which also changes the NP1 features.
 - The corners must be measured first, from cross-spectrum phases on the benchmark recordings.
+- Geometry is solved for models working on curvelets: on the common grid, NP1 and NP2 coefficients agree to 3.6 % in
+  the common band, against 38 % on each probe's own rows, and the transform stays exactly invertible on NP1.
 - Open: NP1 LF-AP delay (~1 ms, -90°; a linear fit gives -572 µs against the 1.2 ms shift used today), 3A AP high-pass
-  state, and geometry invariance.
+  state, whether G carries useful information, and bad channels (a dead site breaks its row's C / G pair).
 
-Code: `ibldsp.harmonise` and `docs/neuropixels_filters.md` in ibl-neuropixel (branch `feature/curvelets-denoiser`).
-Figures: `scripts/figures.py`.
+Code in ibl-neuropixel: `ibldsp.curvelets.GeometryInvariantUDCT`
+([#110](https://github.com/int-brain-lab/ibl-neuropixel/pull/110)), `ibldsp.harmonise` and
+`docs/neuropixels_filters.md` ([#111](https://github.com/int-brain-lab/ibl-neuropixel/pull/111)).
+Figures: `scripts/figures.py` (filters) and `scripts/geometry_invariance.py` (geometry).

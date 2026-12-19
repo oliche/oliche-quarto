@@ -1,0 +1,9 @@
+quantity,value
+"NP1 round trip (relative L2, max)",1.9046955124291023e-15
+"NP2 round trip (relative L2, median)",0.009090476933265937
+"NP2 round trip (relative L2, max)",0.050867413708917356
+"C, NP1 vs NP2, vanilla UDCT on each probe's rows",0.3756801386826687
+"C, NP1 vs NP2, common band",0.03564188655554322
+"G, NP1 vs NP2, common band",0.16901788642081905
+"C, NP1 vs NP2, other wedges",1.3917111716632444
+energy of C in the common band,0.9971748104512436
