@@ -26,6 +26,8 @@ project:
     - analyses/2026-11-np2-lfp-antialias/index.qmd
     - analyses/2026-12-lfp-drift/index.qmd
     - analyses/2026-12-np1-np2-pipeline-invariance/index.qmd
+    - analyses/2026-12-np1-np2-harmonisation/index.qmd
+    - analyses/2026-12-np1-np2-harmonisation/appendix.qmd
 
 website:
   title: "Analysis Hub"

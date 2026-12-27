@@ -1,0 +1,392 @@
+---
+title: "Appendix: NP1 and NP2 waveform harmonisation"
+description: "Full numbers, confidence intervals and methods."
+date: "2026-12-27"
+author: "Olivier Winter"
+toc-depth: 4
+---
+
+Reference material for the [main report](index.qmd). Sections B and C are two technical notes.
+
+## A. Figures of the main report
+
+How the figures of the main report were made, with the numbers behind them.
+
+### A1. Agreement between probes, single spikes against averages
+
+Mean over the 8 Cosmos regions of |NP2 median - NP1 median|, in SD of NP1 within the region. Lower is better.
+
+| Feature | Single spikes, before | Single spikes, after | Averages, before | Averages, after |
+|---|---:|---:|---:|---:|
+| `spike_width_secs` | 0.39 | 0.78 | 0.32 | 0.13 |
+| `predepolarisation_width_secs` | 1.11 | 1.00 | 0.39 | 0.06 |
+| `peak_to_trough_ratio_log` | 0.67 | 0.31 | 0.96 | 0.20 |
+| `tip_val` | 0.33 | 0.23 | 0.28 | 0.06 |
+| `depolarisation_slope` | 0.38 | 0.29 | 0.18 | 0.08 |
+| `repolarisation_slope` | 0.31 | 0.26 | 0.09 | 0.08 |
+| `spike_amplitude` | 0.30 | 0.27 | 0.08 | 0.09 |
+| `recovery_slope` | 0.28 | 0.25 | 0.16 | 0.07 |
+
+- **Single spikes:** channel features (single spikes denoised by DARTsort, summarised per channel), up to 6,000 channels per probe type and region,
+  randomly sampled. "Before" is the paper pipeline (`__paper` columns), "after" the `2026_W52_harmonised` release.
+- **Averages:** good units with at least 100 spikes, 10x upsampled features (`up__*` and `harm_up__*`), same cohort as section B3.
+- The two are not paired: they differ in unit of observation (channel or sorted unit) and in denoising, and SDs differ, so
+  compare before with after rather than single spikes with averages. The within-unit test is in section B2.
+- Violins and medians pool units or channels; the confidence intervals of section B are over mice.
+
+### A2. Simulations
+
+- Neuron models: L5b pyramidal (Hay et al., 2011), L5 large basket cell (Blue Brain Project), CA1 pyramidal (Gold et al., 2007) and Purkinje
+  (Masoli et al., 2015), simulated as extracellular potentials. The 300 Hz filter is applied
+  to NP1 only.
+- Electrode: strongest site on a vertical line 25 um from the soma, the same for both probes, so probe geometry plays no role.
+- Chain: current model at 64 kHz, resampled to 30 kHz, first-order 300 Hz high-pass (NP1 only), zero-phase third-order 300 Hz Butterworth as in
+  `extract_wfs_cbin`, 128 samples, then `harmonise_waveforms`. The 0.5 Hz stage and the ~10 kHz low-pass are not simulated.
+- The match after harmonisation is expected by construction, as the simulated and corrected corners are both exactly 300 Hz.
+- Noise figure: L5b pyramidal cell on NP1, real NP1 background noise, 1,000 draws for each number of spikes, random
+  noise traces drawn with replacement, no denoising. True width 713 us; median [IQR width] measured: 965 [625], 857 [430], 783 [297] and 727 [133] us
+  for 1, 4, 16 and 256 spikes.
+
+### A3. Average waveforms of sorted units
+
+- **Units:** same cohort as the violins (section B3), restricted to units whose largest peak is negative and within 10 samples of sample 42, before and
+  after harmonisation: 81,388 of 94,388 NP1 units (86.2 %) and 14,999 of 16,748 NP2 units (89.6 %).
+- **Processing:** peak-channel average, harmonised with `harmonise_waveforms`, aligned on the negative peak, divided by its depth. Medians and quartiles pool
+  units, not mice.
+
+Mean |NP2 median - NP1 median| from -1 to 2 ms, in % of the peak:
+
+| | CTX | HPF | CNU | TH | HY | MB | HB | CB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Before | 7.8 | 6.2 | 5.6 | 6.6 | 2.9 | 3.3 | 2.2 | 1.9 |
+| After | 1.1 | 1.0 | 1.1 | 1.4 | 1.1 | 0.5 | 0.5 | 1.1 |
+
+Cortex after harmonisation, split at `harm_up__spike_width_secs` = 450 us: narrow 0.8 (3,880 NP1, 1,045 NP2), broad 1.2 (14,954 NP1, 4,904 NP2).
+
+**Peak channel after harmonisation.** The NP2 aggregate picks the peak channel again after harmonisation; the NP1 one cannot, as it only stores one channel
+per unit. `clusters.waveforms_peak_harm.npy` therefore differs by more than 5 % (L2) from the harmonised `clusters.waveforms_peak.npy` for 3,321 of 55,103
+NP2 good units (6 %), mostly small ones. The waveform figures use the original channel for both probes. The violins and table A1 use the
+NP2 aggregate as stored; with the original channel, no regional difference changes by more than 0.02 SD.
+
+### A4. Single-spike bias in the channel release
+
+From the diagnostics of 2026-12-23 (16 cortical recordings per probe type):
+
+- Width gap, NP2 - NP1: -41 us [-73, -11] on real data, -64 us [-95, -36] on phase-randomised data (noise without spikes).
+- Noise spectra: NP2 has 2-3 dB less below 2 kHz and 2-4 dB more above 5 kHz.
+- Giving NP2 the NP1 spectrum removes the width gap (+18 us [-12, +44]) but overshoots predepolarisation (+31 us [+5, +52]).
+- Decoders: without the two duration features, most of the NP2 accuracy lost with harmonised AP features comes back.
+
+## B. NP1 vs NP2 unit features {#sec-units}
+
+### B0. Summary and verdict
+
+**Question:** In the harmonised single-spike channel release (`2026_W52_harmonised`, DARTsort-denoised single spikes), NP2 cortical spikes are **~24 µs narrower** (`spike_width_secs`) and **~35 µs shorter** (`predepolarisation_width_secs`) than NP1. **Hypothesis:** the gap comes from noise in single spikes; averaging up to 256 spikes per sorted unit should match NP1 and NP2 widths after AP filter harmonisation.
+
+**Verdict: Hypothesis confirmed — the `-24 µs` narrower-NP2 width gap and `-35 µs` shorter predepolarisation gap disappear completely on unit averages (`N = 100–256`), with two small secondary residuals reported plainly below.**
+
+1. **Predepolarisation width matches to within a few microseconds brainwide.**
+   - Across **145 NP1 mice (19,867 units)** vs **26 NP2 mice (6,311 units)** in Isocortex (`n_wf >= 100`), harmonisation collapses the raw **`-186.7 µs`** hardware-filter gap to **`-3.1 µs` `[-19.6, +14.4]`** (standard 30 kHz `ibldsp`: `-5.5 µs` `[-23.1, +13.6]`).
+   - **All 8/8 Cosmos regions contain zero** (`-19.5` to `+14.9 µs`; TH `-5.6`, HPF `+4.3`, MB `+2.4`, CNU `+14.3`, HY `-15.4`, HB `-19.5`, CB `+14.9 µs`), as do **all 6 cortical layers** (`L1`–`L6b`) and **all 6 amplitude bins** (`<80` to `>320 µV`).
+2. **The `-24 µs` narrower-NP2 `spike_width_secs` gap disappears everywhere — and in Isocortex reverses slightly (`+23` to `+40 µs`, CIs spanning zero).**
+   - In Isocortex, harmonisation collapses the raw **`+141.7 µs`** gap to **`+40.0 µs` `[-8.1, +80.1]`** (30 kHz `ibldsp`: `+42.7 µs` `[-5.1, +81.7]`).
+   - Decomposing Isocortex into its bimodal populations: the **narrow-spiking mode (`<450 µs`)** is matched (**`-8.0 µs` `[-19.5, +3.8]`**, `252.4` vs `244.4 µs`), and the **broad-spiking mode (`>=450 µs`)** is **`+23.2 µs` `[-5.7, +50.4]`** (`678.5` vs `701.7 µs`), with **every cortical layer's broad mode containing zero** (`L5 +19.1`, `L6a +25.5`, `L4 +40.5`, `L2/3 +46.1 µs`). Roughly half of the unstratified `+40 µs` median shift comes from NP1 sorting a slightly higher narrow-spiking fraction (`26.9%` vs `23.0%` mouse-mean; `22.4%` vs `19.2%` pooled).
+   - Across the other 7 Cosmos regions, 6/7 contain zero (HPF `-63.3`, TH `-20.2`, HY `-7.8`, MB `+22.1`, HB `+34.4`, CB `-32.6 µs`). The single apparent exception — unstratified **CNU** (`-148.1 µs`) — is a **bimodal median-flip artifact in caudoputamen (`CP`)**, where narrow units sit at `42%` (right near the 50% median threshold); within `CP`, **both modes match zero** (`Broad +18.7 [-57, +94] µs`, `Narrow +5.5 [-16, +30] µs`), as does `GPe` (`+16.4 [-58, +83] µs`).
+3. **Direct $N$-scaling test (`N = 1, 4, 16, 64, 256` on 31 cortical insertions) directly confirms the single-spike noise mechanism.**
+   - Within the same units ($\text{value}(N) - \text{value}(256)$), $N=1$ noise biases undenoised NP2 waveforms more strongly than NP1 (mouse-level shift **`+122 µs`** `[+74, +183]` vs **`+35 µs`** `[0, +60]` on width — non-overlapping 95% CIs; pooled median differential `+16.7 µs` width / `+36.7 µs` predepol), collapsing to **`0.0 µs`** by $N = 16\text{–}64$.
+   - Why the $N=1$ sign is positive here (`NP2 > NP1`) vs negative in `2026_W52_harmonised` (`NP2 < NP1`): on raw undenoised traces, noise peaks jump outward into the baseline (widening lower-amplitude NP2 spikes more), whereas DARTsort's neural denoiser projects NP2's bluer (>5 kHz) noise onto narrower waveforms (`-64 µs` on pure noise). Both are single-spike noise artifacts removed by averaging.
+4. **One real, small residual worth flagging plainly — `peak_to_trough_ratio_log` on broad-spiking units.**
+   - While harmonisation eliminates ~70–95% of the unharmonised `peak_to_trough_ratio_log` distortion (`+1.17` to `+1.63` SD down to `≤0.37` SD) and aligns `tip_val`, `depolarisation_slope`, `repolarisation_slope`, and `recovery_slope` across all 8 regions, a **small positive residual** remains in `peak_to_trough_ratio_log`: Isocortex **`+0.136 [+0.050, +0.207]`**, TH **`+0.079 [+0.042, +0.116]`**, MB **`+0.084 [+0.028, +0.140]`**.
+   - Crucially, in Isocortex this residual appears **only in broad-spiking units** (`+0.156 [+0.094, +0.216]`) and is **zero in narrow-spiking units** (`+0.019 [-0.035, +0.069]`), and persists across all amplitude bins (`<80` to `>320 µV`) and both NP1 sorters (`iblsorter`, `pykilosort`). **Direct simulation rules out an NP1 corner-frequency error** (even shifting NP1's 1-pole corner to 400–600 Hz shifts broad `logR` by only `+0.01–0.02` while shifting narrow `logR` by `+0.11–0.32`, the opposite pattern). Thus the small residual is **not** single-spike noise and **not** a 300 Hz corner mismatch; candidate causes are non-filter probe/recording differences (e.g. `3A` vs `3B2` electronics — `3A` broad units sit at `logR = 1.44`, matching NP2 `1.42`, vs `3B2` `1.36` — 96-ch vs 384-ch CAR, or site geometry/unit selection).
+5. **NP2 unit features:** all **2,219** shanks of the NP2 dataset (**721,748** clusters, **55,103** good units, 49 mice) were computed without errors.
+
+
+### B1. Technical Validation & Data Hygiene
+
+#### B1.1 Post-Extraction AP Filter Harmonisation (128-Sample Waveforms)
+
+Full analytical and empirical validation is documented in the companion note [Post-Extraction AP Filter Harmonisation](#sec-stored):
+
+- **Filter support:** $\tau_{300\text{Hz}} = 0.5305\text{ ms} \approx 15.92\text{ samples}$ at 30 kHz. With the peak at sample 42 of 128, the anti-causal NP1 mirror filter $\overline{H_{300}}$ reads 85 samples ($5.3\,\tau$, `<0.0001%` tail energy) to the right, and the symmetric NP2 filter $|H_{300}|^2$ reads 42 samples ($2.6\,\tau$, `0.0039%` tail energy) to the left.
+- **0.5 Hz DC stage redundant:** Because `extract_wfs_cbin` already applies a 3rd-order zero-phase 300 Hz Butterworth high-pass, omitting the 0.5 Hz stage changes waveforms by `0.06%` L2 (`0.00 µs` median timing error).
+- **Padding ablation (1,643 NP1 + 199 NP2 raw-snippet averages vs 5 s raw `TARGET_AP` ground truth):** Plain `zero`-padding (`n_pad = 256`, no cosine taper) beats `edge`, `reflect`, `circular`, and `zero+taper5`, achieving **1.57% / 1.59% L2** (`1.17% / 1.43%` in `[15:113]`), **`0.00 µs` median timing error** (MAE `1.21 / 3.80 µs` width, `1.47 / 1.44 µs` predepol at 10× upsampling; `98.3% / 96.5%` exact 30 kHz sample match), and `0.05% / 0.18%` amplitude error.
+- **Median vs mean commutativity on $N=256$ sorted units** (1,899 NP1 + 314 NP2 units from `waveforms.traces.npy`): `waveforms.templates.npy` reproduces the per-sample median to `0.04%` (NP1) / `0.00%` (NP2) L2, and $\mathcal{H}(\text{med})$ matches $\text{med}(\mathcal{H})$ with **`0.00 µs` median bias** on both width and predepolarisation (`4.08% / 3.03%` L2; IQR `6.7–16.7 µs`).
+
+#### B1.2 Preprocessing Parity & Hardware Filter Hygiene
+
+- **Preprocessing (`extract_wfs_cbin`):** In `ibllib.pipes.ephys_tasks`, both NP1 (`iblsorter` and `pykilosort`) and NP2 (`iblsorter`) waveform extraction tasks call `extract_wfs_cbin` with `preprocess_steps=['phase_shift', 'bad_channel_interpolation', 'butterworth', 'car']`, `max_wf=256`, `trough_offset=42`, `spike_length_samples=128`. On NP2 (15 µm vertical pitch), `make_channel_index(radius=200)` yields 54 channels (vs 40 on NP1).
+- **NP1 hardware AP high-pass switch (`apFilt`):** Across all 1,049 NP1 recordings in `snippets_np1_2026_W50.h5`, 897/897 NP1-3B probes had `apFilt == 1` on 100% of channels (0 off, 0 mixed), and 152 were NP1-3A (hardware filter always on).
+- **Probe-model contamination caught in NP1 `2026_W42`:** `ibl_neuropixel_brainwide_01/cells_aggregates/2026_W42` contains **50 `NP2.4` shanks** (`probeXXa/b/c/d`, 691 good units) alongside **1,041 true NP1 (`3A`/`3B2`) insertions** (107,915 good units, 164 mice). All analyses strictly filter by true probe hardware (`ap_highpass_all_on`), never by project name alone.
+- **Legacy `pykilosort 2.35.0` `waveforms.table.pqt` index note:** Legacy `pykilosort 2.35.0` `waveforms.table.pqt` preserves unsorted chronological row indices rather than `0..N-1`; positional slicing into `waveforms.traces.npy` requires `.reset_index(drop=True)` first (verified to `0.05%` L2 against `waveforms.templates.npy` across all 11 legacy NP1 PIDs).
+
+
+### B2. Direct $N$-Scaling Test in Isocortex (Phase 3)
+
+**Cohort:** 32 cortical insertions (16 NP1 + 16 NP2, 1 insertion/mouse). One NP2 PID had 0 Isocortex good units with $\ge 256$ spikes, leaving **16 NP1 mice (900 Isocortex units)** vs **15 NP2 mice (314 Isocortex units)** with `n_avail >= 256`.
+
+#### B2.1 Paired Within-Unit Noise Bias: $\text{value}(N) - \text{value}(256)$
+
+Measuring each unit's feature shift at $N \in \{1, 4, 16, 64\}$ relative to its own $N=256$ average eliminates inter-mouse cortical area variance and isolates the pure effect of single-spike noise (10× upsampled harmonised waveforms):
+
+| $N$ spikes averaged | `spike_width_secs` shift med (mean): NP1 | NP2 | **NP2 − NP1** | `predepolarisation_width_secs` shift med: NP1 | NP2 | **NP2 − NP1** |
+|---:|---:|---:|---:|---:|---:|---:|
+| **1** | `+36.7` (`+152.5`) µs | `+53.3` (`+218.4`) µs | **`+16.7` (`+65.9`) µs** | `+76.7 µs` | `+113.3 µs` | **`+36.7 µs`** |
+| **4** | `+13.3` (`+47.5`) µs | `+20.0` (`+84.9`) µs | **`+6.7` (`+37.4`) µs** | `+20.0 µs` | `+40.0 µs` | **`+20.0 µs`** |
+| **16** | `+3.3` (`+12.3`) µs | `+3.3` (`+29.6`) µs | **`0.0` (`+17.3`) µs** | `+3.3 µs` | `+6.7 µs` | **`+3.3 µs`** |
+| **64** | `0.0` (`+3.6`) µs | `0.0` (`+7.4`) µs | **`0.0` (`+3.9`) µs** | `0.0 µs` | `+3.3 µs` | **`+3.3 µs`** |
+| **256** | `0.0` (`0.0`) µs | `0.0` (`0.0`) µs | **`0.0` (`0.0`) µs** | `0.0 µs` | `0.0 µs` | **`0.0 µs`** |
+
+- At $N=1$, both probe types experience substantial noise bias (`+37/+53 µs` on width, `+77/+113 µs` on predepolarisation), and **NP2 is biased more strongly than NP1** (mouse-level shift `+122 µs` `[+74, +183]` vs `+35 µs` `[0, +60]` on width — non-overlapping 95% CIs), consistent with lower median cortical unit amplitude on NP2 (`105.2 µV` vs `143.6 µV` on NP1 at $N=256$).
+- Averaging just $N = 16\text{–}64$ spikes reduces the differential within-unit noise bias to `0.0 µs` (width) and `3.3 µs` (predepolarisation).
+
+#### B2.2 Unpaired Mouse-Bootstrapped Absolute Gap vs $N$
+
+| $N$ | All 31 PIDs (16 NP1 / 15 NP2): Harm Width `[95% CI]` | Harm Predepol `[95% CI]` | Excl. NP2 recording A (16 / 14): Harm Width `[95% CI]` | Harm Predepol `[95% CI]` | Excl. NP2 recording A & `amp >= 80 µV` (16 / 13): Harm Width / Predepol `[95% CI]` |
+|---:|---:|---:|---:|---:|---:|
+| **1** | `+84.3 [-20.8, +181.0]` µs | `+25.2 [-55.0, +94.6]` µs | `+58.1 [-37.4, +141.9]` µs | `+22.8 [-51.0, +87.5]` µs | `+22.5 [-85, +123]` / `+48.4 [-18, +119]` µs |
+| **4** | `+40.2 [-58.3, +139.5]` µs | `+44.4 [-23.8, +103.8]` µs | `+10.2 [-81.8, +90.6]` µs | `+18.5 [-55.7, +77.7]` µs | `+8.2 [-101, +116]` / `+23.1 [-24, +70]` µs |
+| **16** | `+18.6 [-86.3, +116.7]` µs | `+40.5 [-50.1, +130.6]` µs | `-6.0 [-102.6, +83.1]` µs | `+10.1 [-62.8, +68.0]` µs | `-30.7 [-143, +74]` / `+28.5 [-18, +84]` µs |
+| **64** | `+6.4 [-102.8, +104.5]` µs | `+37.9 [-52.9, +135.9]` µs | `-0.1 [-98.7, +88.3]` µs | `+1.9 [-70.0, +52.1]` µs | `+2.3 [-104, +102]` / `+9.5 [-17, +38]` µs |
+| **256** | **`+14.0 [-87.3, +107.9]` µs** | **`+37.1 [-57.2, +140.9]` µs** | **`+1.0 [-99.4, +92.4]` µs** | **`-1.8 [-75.0, +49.6]` µs** | **`-3.6 [-110, +98]`** / **`+10.5 [-14, +37]` µs** |
+
+- **Positive control (unharmonised at $N=256$, excl. NP2 recording A):** `+112.0 µs` on `spike_width_secs` and `-195.5 µs` on `predepolarisation_width_secs`.
+- **Artifact catch (NP2 recording A):** 15/17 cortical units on this recording show `hW == uW ≈ 850 µs` and `hP == uP ≈ 790 µs` (zero shift under $|H_{300}|^2$), the signature of a ~610 Hz sinusoidal oscillation (`850 + 790 = 1640 µs` period). Similarly, `SWC_015` (`dae7e5b4`, NP1) has 7 units with `12.2 µV` median amplitude and `hP = 667 µs`.
+
+![**Figure B1.** Direct $N$-scaling test in Isocortex across 16 NP1 and 15 NP2 mice ($n_\text{avail} \ge 256$). Top: absolute NP2 − NP1 gap (unharmonised positive control vs harmonised 10× and 30 kHz). Bottom: paired within-unit noise bias $\text{value}(N) - \text{value}(256)$ with 95% mouse bootstrap CIs.](figures/unit_n_scaling.png)
+
+
+### B3. Brainwide NP1 vs NP2 Comparison (Phase 4)
+
+**Cohort (`bitwise_fail == 0`, `n_wf >= 100`, aligned/resolved histology, true probe hardware):**
+
+- **NP1 (`2026_W42`, `3A`/`3B2` only):** **94,388** good units across **1,036** insertions and **162** mice (50 embedded `NP2.4` shanks excluded).
+- **NP2 (multi-area dataset, aligned/resolved):** **16,748** good units across **1,013** shanks and **33** mice (out of 55,103 total good units across 2,219 shanks / 49 mice including traced and unaligned shanks).
+- All confidence intervals below are **4,000-draw mouse-level bootstrap 95% CIs** on the difference of per-mouse medians ($\text{mean}_m[\text{med}_u(\text{NP2})] - \text{mean}_m[\text{med}_u(\text{NP1})]$). Filtering to `n_wf >= 256` leaves `99.98%` of units unchanged (`6,308` vs `6,311` NP2 Isocortex units; median `n_wf = 256` on both probes).
+
+#### B3.1 Cosmos Regions: Unharmonised Positive Control vs Harmonised AP (300 Hz)
+
+| Cosmos region | NP1 (mice / units) | NP2 (mice / units) | `spike_width` Raw (10×) | **`spike_width` Harm (10×) [95% CI]** | Harm (30 kHz) | `predepol` Raw (10×) | **`predepol` Harm (10×) [95% CI]** | Harm (30 kHz) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Isocortex** | 145 / 19,867 | 26 / 6,311 | `+141.7 µs` | **`+40.0 [-8.1, +80.1]` µs** | `+42.7 µs` | `-186.7 µs` | **`-3.1 [-19.6, +14.4]` µs** | `-5.5 µs` |
+| **HPF** | 147 / 9,921 | 14 / 298 | `+14.5 µs` | **`-63.3 [-145.6, +16.8]` µs** | `-62.6 µs` | `-133.5 µs` | **`+4.3 [-19.0, +29.6]` µs** | `-0.9 µs` |
+| **CNU*** | 85 / 10,364 | 14 / 1,297 | `+1.9 µs` | **`-148.1 [-210.5, -83.5]` µs*** | `-147.1 µs` | `-141.1 µs` | **`+14.3 [-26.9, +83.3]` µs** | `+5.7 µs` |
+| **TH** | 125 / 16,605 | 27 / 4,521 | `+42.4 µs` | **`-20.2 [-63.2, +22.4]` µs** | `-21.4 µs` | `-238.3 µs` | **`-5.6 [-24.9, +16.5]` µs** | `-7.3 µs` |
+| **HY** | 62 / 1,313 | 16 / 780 | `+27.8 µs` | **`-7.8 [-55.3, +44.1]` µs** | `-13.2 µs` | `-47.7 µs` | **`-15.4 [-53.3, +20.0]` µs** | `-15.9 µs` |
+| **MB** | 121 / 14,112 | 25 / 2,428 | `+46.6 µs` | **`+22.1 [-13.6, +63.3]` µs** | `+20.3 µs` | `-132.2 µs` | **`+2.4 [-17.4, +24.5]` µs** | `+0.7 µs` |
+| **HB** | 74 / 12,225 | 10 / 719 | `+51.3 µs` | **`+34.4 [-17.3, +110.4]` µs** | `+31.5 µs` | `-90.3 µs` | **`-19.5 [-53.4, +14.7]` µs** | `-20.6 µs` |
+| **CB** (4 NP2 m) | 52 / 9,981 | 4 / 394 | `-3.0 µs` | **`-32.6 [-77.1, +5.3]` µs** | `-34.9 µs` | `-81.0 µs` | **`+14.9 [-30.4, +59.8]` µs** | `-9.9 µs` |
+
+*\*CNU decomposition:* `82%` of NP2 CNU units are in caudoputamen (`CP`, vs `41%` on NP1) and `10%` in `GPe` (vs `6%` on NP1). In `CP`, narrow-spiking units (`<450 µs`) make up **41.5% (NP1)** vs **42.1% (NP2)** — right near the 50% median boundary, causing per-mouse medians to flip between the narrow (~265 µs) and broad (~700 µs) modes. Stratified by mode, **both `CP` modes match zero** (`Broad >=450 µs`: **`+18.7 [-57.4, +93.6]` µs**; `Narrow <450 µs`: **`+5.5 [-15.9, +29.5]` µs**), and **`GPe` matches zero** (`+16.4 [-58.1, +83.1]` µs).
+
+![**Figure B2.** Positive control: unharmonised unit waveform features across all 8 Cosmos regions (NP1 left in blue, NP2 right in pink; numbers give NP2 − NP1 median difference in units of NP1 SD, bold when $\ge 0.3$). Large hardware-filter distortions are present on `spike_width`, `predepol_width`, `peak_to_trough_ratio_log`, `tip_val`, and slopes.](figures/unit_violins_unharmonised.png)
+
+![**Figure B3.** After 300 Hz AP filter harmonisation (`direct_zero_256`), `predepol_width`, `tip_val`, `depolarisation_slope`, `repolarisation_slope`, `recovery_slope`, and `spike_width` collapse onto alignment across all 8 Cosmos regions. Only `peak_to_trough_ratio_log` retains a modest residual (+0.37 SD in Isocortex, +0.35 SD in TH; down from +1.17 / +1.63 SD).](figures/unit_violins_harmonised.png)
+
+#### B3.1b Unharmonised vs Harmonised Discrepancy Across All Waveform Features (Isocortex)
+
+Before harmonisation, average unit waveforms exhibit large, systematic NP2 vs NP1 discrepancies across width, predepolarisation, amplitude, peak-to-trough ratio, tip amplitude, and slopes (`145` NP1 mice / `19,867` units vs `26` NP2 mice / `6,311` units, `n_wf >= 100`):
+
+| Feature (10× upsampled) | **Unharmonised** NP1 / NP2 med (mouse boot `[95% CI]`) | **Harmonised** NP1 / NP2 med (mouse boot `[95% CI]`) |
+|---|---:|---:|
+| **`spike_width_secs`** | `570.0` / `713.3 µs` (**`+141.7 [+87.8, +189.1]` µs**) | `633.3` / `663.3 µs` (`+40.0 [-8.1, +80.1]` µs) |
+| **`predepolarisation_width_secs`** | `550.0` / `313.3 µs` (**`-186.7 [-239.8, -112.2]` µs**) | `186.7` / `193.3 µs` (**`-3.1 [-19.6, +14.4]` µs**) |
+| **`spike_amplitude`** | `149.7` / `128.5 µV` (**`-9.9 [-19.2, -0.8]` µV**) | `129.7` / `114.0 µV` (`-7.0 [-15.1, +0.9]` µV) |
+| **`peak_to_trough_ratio_log`** | `1.00` / `1.38` (**`+0.39 [+0.32, +0.45]`**) | `1.30` / `1.42` (`+0.14 [+0.05, +0.21]`) |
+| **`tip_val`** | `10.0` / `17.9 µV` (**`+8.4 [+6.9, +10.0]` µV**) | `25.3` / `22.2 µV` (**`-1.1 [-3.1, +1.0]` µV**) |
+| **`depolarisation_slope`** | `-0.27` / `-0.43 V/s` (**`-0.14 [-0.19, -0.09]` V/s**) | `-0.70` / `-0.61 V/s` (`+0.04 [-0.02, +0.10]` V/s) |
+| **`repolarisation_slope`** | `0.29` / `0.19 V/s` (**`-0.09 [-0.12, -0.04]` V/s**) | `0.22` / `0.18 V/s` (`-0.03 [-0.07, +0.01]` V/s) |
+| **`recovery_slope`** | `-0.06` / `-0.03 V/s` (**`+0.03 [+0.02, +0.04]` V/s**) | `-0.04` / `-0.03 V/s` (`+0.01 [-0.00, +0.01]` V/s) |
+
+Harmonisation attenuates both probes' peak-to-trough amplitude by ~12–13% (NP1 `149.7 → 129.7 µV`, NP2 `128.5 → 114.0 µV`, matching the ~12% amplitude effect measured on raw 5 s snippets) while collapsing the massive unharmonised distortions on `spike_width`, `predepol_width`, `tip_val`, and all three slopes onto zero.
+
+#### B3.2 Isocortex Breakdown: Bimodal Modes, Layers, Areas, Amplitude, Firing Rate, and Sorters
+
+| Isocortex slice | NP1 (m / u) | NP2 (m / u) | Harm `spike_width` NP2 − NP1 `[95% CI]` | Harm `predepol` NP2 − NP1 `[95% CI]` | Harm `logR` NP2 − NP1 `[95% CI]` |
+|---|---:|---:|---:|---:|---:|
+| **All good (`n_wf >= 100`)** | 145 / 19,867 | 26 / 6,311 | `+40.0 [-8.1, +80.1]` µs | `-3.1 [-19.6, +14.4]` µs | `+0.136 [+0.050, +0.207]` |
+| **`n_wf >= 256`** | 145 / 19,867 | 26 / 6,308 | `+39.9 [-8.2, +80.0]` µs | `-3.1 [-19.6, +14.4]` µs | `+0.136 [+0.050, +0.207]` |
+| **Negative polarity only** | 144 / 19,239 | 26 / 6,093 | `+44.4 [-2.1, +82.8]` µs | `-3.7 [-20.5, +14.5]` µs | `+0.139 [+0.053, +0.213]` |
+| **Broad mode (`W >= 450 µs`)** | 142 / 15,422 | 25 / 5,098 | **`+23.2 [-5.7, +50.4]` µs** | **`-8.3 [-23.2, +4.7]` µs** | **`+0.156 [+0.094, +0.216]`** |
+| **Narrow mode (`W < 450 µs`)** | 137 / 4,445 | 26 / 1,213 | **`-8.0 [-19.5, +3.8]` µs** | **`-26.4 [-58.1, +3.8]` µs** | **`+0.019 [-0.035, +0.069]`** |
+| **NP2 vs NP1 `iblsorter` only** | 84 / 6,843 | 26 / 6,311 | `+55.8 [+4.4, +100.9]` µs | `-6.1 [-27.5, +15.1]` µs | `+0.148 [+0.059, +0.226]` |
+| **NP2 vs NP1 `pykilosort` only** | 118 / 13,024 | 26 / 6,311 | `+32.6 [-14.8, +72.6]` µs | `+3.0 [-12.7, +20.0]` µs | `+0.104 [+0.019, +0.178]` |
+| **NP2 vs NP1 `3B2` only** | 122 / 17,096 | 26 / 6,311 | `+37.7 [-10.8, +78.7]` µs | `-2.2 [-19.2, +15.8]` µs | `+0.128 [+0.044, +0.201]` |
+| **NP2 vs NP1 `3A` only** | 23 / 2,771 | 26 / 6,311 | `+51.9 [-7.5, +108.5]` µs | `-7.8 [-53.3, +26.3]` µs | `+0.180 [+0.061, +0.301]` |
+
+**Cortical layers (all units vs broad-spiking mode `>=450 µs`):**
+
+| Layer | NP1 (m / u / % narrow) | NP2 (m / u / % narrow) | All-unit Width `[95% CI]` | **Broad-mode Width `[95% CI]`** | All-unit Predepol `[95% CI]` |
+|---|---:|---:|---:|---:|---:|
+| **L1** | 70 / 425 / 30.6% | 8 / 47 / 10.6% | `+91.8 [-62.1, +226.5]` µs | **`+21.3 [-70.9, +106.8]` µs** | `-4.1 [-53.3, +49.5]` µs |
+| **L2/3** | 106 / 1,969 / 27.6% | 18 / 395 / 20.0% | `+87.3 [-44.4, +245.3]` µs | **`+46.1 [-61.1, +183.9]` µs** | `-12.6 [-44.5, +18.5]` µs |
+| **L4** | 86 / 881 / 29.5% | 14 / 202 / 27.2% | `+120.8 [+14.4, +223.9]` µs | **`+40.5 [-37.3, +116.5]` µs** | `-37.9 [-82.3, +3.3]` µs |
+| **L5** | 135 / 9,191 / 17.5% | 25 / 3,286 / 16.8% | `+61.6 [+28.8, +93.8]` µs | **`+19.1 [-23.9, +55.5]` µs** | `-7.2 [-23.0, +6.2]` µs |
+| **L6a** | 131 / 6,886 / 25.5% | 24 / 2,299 / 21.9% | `+72.8 [+34.1, +112.1]` µs | **`+25.5 [-8.5, +58.6]` µs** | `-18.2 [-41.9, +1.6]` µs |
+| **L6b** | 96 / 515 / 29.5% | 16 / 82 / 23.2% | `+125.8 [+5.8, +244.3]` µs | **`+65.4 [-6.4, +155.0]` µs** | `+7.6 [-39.7, +55.6]` µs |
+
+**Amplitude matching, firing-rate matching, and unit selection in Isocortex:**
+
+- **Unit selection:** NP1 and NP2 Isocortex good units have similar positive-polarity rates (`3.2%` vs `3.5%`) and firing rates (`3.25` vs `2.84 Hz`), with slightly lower median harmonised spike amplitude on NP2 (`114.0 µV` vs `129.7 µV`; mouse-mean `-7.0 µV`) and a slightly lower narrow-spiking fraction (`19.2%` vs `22.4%` pooled; `23.0%` vs `26.9%` mouse-mean).
+- **Amplitude bins:** `predepolarisation_width_secs` is within `[-20, +3] µs` (all 6/6 bins spanning zero). `spike_width_secs` is `+49.8 [+18.7, +80.7]` µs (`<80 µV`) and `+61.1 [+32.2, +90.5]` µs (`80–120 µV`), dropping to `+25.6`, `+29.4`, `+12.7`, and `+27.4 µs` across `120–160`, `160–220`, `220–320`, and `>320 µV` (all 4 bins $\ge 120\,\mu\text{V}$ spanning zero). Meanwhile `peak_to_trough_ratio_log` stays steadily elevated (`+0.091` to `+0.165`) across **every** amplitude bin.
+- **Firing-rate bins:** `predepolarisation_width_secs` spans zero in all 5 bins (`<1`, `1–3`, `3–10`, `10–30`, `>30 Hz`). `spike_width_secs` is smallest at `1–3 Hz` (`+24.3 [-10.5, +57.2] µs`) and largest in the mixed pyramidal/interneuron `3–30 Hz` range (`+78.8` / `+95.9 µs`), reflecting the small narrow-spiking fraction difference.
+- **Beryl cortical areas ($\ge 4$ mice/probe):** 9/11 areas (`MOs`, `VISp`, `ACAd`, `MOp`, `RSPagl`, `ACAv`, `PL`, `RSPd`, `RSPv`) span zero on `spike_width_secs`; `VISpm` (`+78.1 µs`) and `VISam` (`+175.4 µs`, 8 NP2 mice) are positive. 10/11 areas span zero on `predepolarisation_width_secs` (`VISp` `-32.0 [-58.9, -8.9]` µs).
+- **NP2 sorter versions (`wf_version`):** `3.2.0` (`669.6 µs`), `iblsorter_1.12.0` (`668.0 µs`), and `iblsorter_1.9.1` (`671.0 µs`) agree within `3 µs` on Isocortex mouse-mean width (`iblsorter_1.10.0` is `604.5 µs` across 7 mice / 615 units).
+
+![**Figure B4.** Isocortex breakdown after 300 Hz harmonisation: (A) bimodal spike-width KDE (narrow mode identical at ~230 µs; broad mode shifts from raw 570 vs 713 µs to harmonised 633 vs 663 µs), (B) NP2 − NP1 gap by cortical layer, (C) amplitude-matched bins, and (D) Beryl cortical areas with $\ge 4$ NP2 mice.](figures/unit_isocortex_area_layer_confounds.png)
+
+#### B3.3 Interpreting the Residual `peak_to_trough_ratio_log` (+0.14) and Broad-Mode Width (+23 µs)
+
+Reporting plainly what harmonisation did **and did not** eliminate:
+
+1. **The single-spike `-24 µs` width / `-35 µs` predepolarisation gap is 100% gone.** On unit averages, `predepolarisation_width_secs` is `-3.1 µs` `[-19.6, +14.4]` in Isocortex (and zero across all 8 Cosmos regions), and `spike_width_secs` is no longer narrower on NP2 anywhere in the brain.
+2. **A subtle low-frequency residual remains specifically on slow broad-spiking units:** `peak_to_trough_ratio_log` is `+0.156 [+0.094, +0.216]` higher on NP2 in broad-spiking cortical units (meaning ~15% smaller repolarisation rebound relative to peak) and `+0.019 [-0.035, +0.069]` (zero) in narrow-spiking cortical units, paired with a non-significant `+23.2 [-5.7, +50.4]` µs tendency in broad-mode width (`-8.0 µs` in narrow mode).
+3. **Corner-frequency mismatch is ruled out quantitatively:** perturbing the true NP1 1-pole corner frequency $f_c$ in simulation on 2,000 real NP1 cortical templates (1,500 broad + 500 narrow) while harmonising assuming 300 Hz yields the exact opposite broad-vs-narrow signature of the data:
+
+| Assumed true NP1 $f_c$ | Predicted Broad $\Delta W$ / $\Delta P$ / $\Delta\text{logR}$ | Predicted Narrow $\Delta W$ / $\Delta\text{logR}$ |
+|---:|---:|---:|
+| 250 Hz | `-18.3 µs` / `0.0 µs` / `-0.017` | `0.0 µs` / `-0.056` |
+| 300 Hz (nominal) | `0.0 µs` / `0.0 µs` / `0.000` | `0.0 µs` / `0.000` |
+| 330 Hz | `+13.3 µs` / `0.0 µs` / `+0.008` | `+3.3 µs` / `+0.029` |
+| 400 Hz | `+40.0 µs` / `+3.3 µs` / `+0.020` | `+13.3 µs` / `+0.110` |
+| 500 Hz | `+73.3 µs` / `+3.3 µs` / `+0.021` | `+30.0 µs` / `+0.220` |
+| **Observed (NP2 − NP1)** | **`+23.2 µs` / `-8.3 µs` / `+0.156`** | **`-8.0 µs` / `+0.019`** |
+
+Because `extract_wfs_cbin` already applies a 3rd-order zero-phase 300 Hz Butterworth high-pass, even a huge corner shift (400–500 Hz) barely moves broad-unit `logR` (`+0.02`) while moving narrow-unit `logR` 5–10× *more* (`+0.11` to `+0.22`).
+
+4. **Remaining candidates** for this small `+0.14` `logR` residual (not single-spike noise, and not the 300 Hz corner):
+   - Probe/amplifier & spatial-reference differences: inside `2026_W42`, NP1 `3A` broad cortical units sit at `logR = 1.44` (`Broad W = 693 µs`, matching NP2 `logR = 1.42`, `Broad W = 702 µs`), whereas NP1 `3B2` sits lower at `logR = 1.36` (`Broad W = 680 µs`); similarly, NP2 4-shank CAR operates over 96 channels/shank vs 384 channels on NP1, with 15 µm vs 20 µm contact spacing.
+   - Regional/population sampling across the 26 NP2 vs 145 NP1 cortical mice (notice `logR` is zero in HPF `-0.052`, CNU `+0.058`, HY `-0.073`, and CB `-0.017`, and only positive in Isocortex, TH, and MB).
+
+
+## C. Harmonising stored 128-sample waveforms {#sec-stored}
+
+### C0. Summary
+
+**Post-extraction harmonisation of 128-sample waveforms is accurate to ~1.6% L2 (~1.2–1.4% in the waveform core) and `0.00 µs` median timing error (`1.2–3.8 µs` MAE at 10× upsampling; `96–98%` exact sample match at 30 kHz) for both NP1 and NP2.**
+
+We **do not** need to re-extract unit waveforms from raw `.cbin` recordings to re-issue harmonised NP1 (or NP2) cell aggregates. The recommended recipe is:
+
+1. **Drop the 0.5 Hz DC stage** and apply only the **300 Hz first-order analog stage** (`NP1_AP_HIGHPASS`):
+   - NP1 channels with `apFilt == 1`: anti-causal mirror filter $\overline{H_{300}(f)} = |H_{300}(f)|^2 / H_{300}(f)$.
+   - NP2 channels (or any NP1 channel with `apFilt == 0`): zero-phase forward-backward filter $|H_{300}(f)|^2$.
+2. **Zero-pad both sides by `n_pad = 256` samples** (8.53 ms, $\approx 16\,\tau$) before the FFT and crop back to 128 samples. **Do not apply an edge cosine taper (apodization)** before filtering and **do not use `reflect` or `edge` padding** — plain zero-padding is best on both probe types.
+3. **Verify hardware filter flags per probe/channel**: across all 1,049 NP1 recordings in `snippets_np1_2026_W50.h5`, 897/897 3B probes had `apFilt == 1` on every channel (0 off, 0 mixed) and 152 were 3A (hardware filter always on). Note that `ibl_neuropixel_brainwide_01/cells_aggregates/2026_W42` includes 50 `NP2.4` shanks (`probeXXa/b/c/d`) alongside 1,041 NP1 insertions, so probe model / `ap_filters(meta)` must be checked per PID.
+
+
+### C1. Analytical Basis: Filter Support vs 128-Sample Window
+
+The 300 Hz first-order RC high-pass filter has time constant:
+
+$$\tau = \frac{1}{2\pi f_c} = \frac{1}{2\pi \cdot 300\text{ Hz}} = 0.5305\text{ ms} \approx 15.92\text{ samples at } 30\text{ kHz}.$$
+
+Stored IBL unit waveforms have length $T = 128\text{ samples}$ ($4.27\text{ ms}$) with the spike peak aligned at sample $42$ ($1.40\text{ ms}$ from the left edge, $85\text{ samples} = 2.83\text{ ms} = 5.34\,\tau$ before the right edge).
+
+Impulse response tail energy outside $[-k, +k]$ around $t = 0$ (measured on a 4,096-point exact frequency-domain response):
+
+| Filter | Margin $k$ | Left tail energy ($t < -k$) | Right tail energy ($t > +k$) |
+|---|---:|---:|---:|
+| **NP1 mirror** $\overline{H_{300}}$ (anti-causal) | 15 samp (0.50 ms) | 0.4613% | 0.0003% |
+| | 30 samp (1.00 ms) | 0.0705% | 0.0001% |
+| | **42 samp (1.40 ms)** | **0.0157%** | **0.0001%** |
+| | 60 samp (2.00 ms) | 0.0017% | 0.0001% |
+| | **85 samp (2.83 ms)** | **0.0001%** | **0.0000%** |
+| **NP2 fwd-bwd** $|H_{300}|^2$ (symmetric) | 15 samp (0.50 ms) | 0.1174% | 0.1174% |
+| | 30 samp (1.00 ms) | 0.0178% | 0.0178% |
+| | **42 samp (1.40 ms)** | **0.0039%** | **0.0039%** |
+| | **85 samp (2.83 ms)** | **0.0000%** | **0.0000%** |
+
+Why this fits comfortably inside 128 samples:
+
+- **NP1 mirror** is strictly anti-causal: at the peak (sample 42) it looks forward into 85 samples ($5.3\,\tau$), and at a typical trough (sample ~60) into ~67 samples ($4.2\,\tau$), where tail energy is $<0.001\%$.
+- **NP2 $|H_{300}|^2$** is symmetric: 42 samples ($2.6\,\tau$) to the left edge leaves only $0.0039\%$ tail energy.
+- **Why zero-padding works without apodization**: `ibldsp.waveform_extraction.extract_wfs_cbin` (called by `ibllib.pipes.ephys_tasks` with `preprocess_steps=['phase_shift', 'bad_channel_interpolation', 'butterworth', 'car']`) already applies a 3rd-order zero-phase 300 Hz Butterworth high-pass before slicing spikes. Consequently:
+  1. The 0.5 Hz DC high-pass stage of `TARGET_AP` is redundant at spike frequencies (empirically $\le 0.06\%$ L2 difference).
+  2. Stored template outer edges already sit near zero: across all 108,606 good NP1 templates in `2026_W42`, median `|edge| / |peak|` is **3.51%** (first 5 samples) and **1.95%** (last 5 samples). Zero-padding cleanly continues the zero baseline, whereas `reflect` or `edge` padding extends residual edge deflections/noise into the pad and increases boundary error.
+
+
+### C2. Empirical Benchmark Against Full 5 s Raw Harmonisation
+
+**Data:** Real raw 5 s AP snippets (16 cortical NP1 recordings, 5 snippets = 25 s each $\rightarrow$ **1,643** channel-averages, median 98 spikes/avg) and (14 aligned cortical NP2 recordings, 25 s each $\rightarrow$ **199** channel-averages, median 60 spikes/avg).  
+**Ground truth:** `ibldsp.harmonise.harmonise(raw_5s, fs, present=ap_filters, target=TARGET_AP)` (both 0.5 Hz + 300 Hz stages on the full 5 s raw recording) $\rightarrow$ exact `extract_wfs_cbin` preprocessing (`butterworth 300 Hz` $\rightarrow$ `phase_shift` $\rightarrow$ `interpolate_bad_channels` $\rightarrow$ `car`) $\rightarrow$ extract 128-sample windows & average.  
+**Test:** Run `extract_wfs_cbin` preprocessing first $\rightarrow$ cut 128-sample spikes & average $\rightarrow$ apply 300 Hz harmonisation directly to the 128-sample average.
+
+#### C2.1 Padding & Apodization Ablation (vs 5 s raw `TARGET_AP` ground truth)
+
+| Probe | Method | Rel L2 med (p95) | Core `[15:113]` L2 | Width err med (MAE) | Predepol err med (MAE) | Amp rel err |
+|---|---|---:|---:|---:|---:|---:|
+| **NP1** ($N=1643$) | Unharmonised (no filter) | 34.14% (42.44%) | 34.02% | -16.67 µs (52.23 µs) | +206.67 µs (272.99 µs) | 12.76% |
+| | 5 s raw, 300 Hz only (no 0.5 Hz) | 0.06% (0.07%) | 0.06% | +0.00 µs (0.11 µs) | +0.00 µs (0.22 µs) | 0.02% |
+| | **Direct 128-samp, zero-pad (`n_pad=256`)** | **1.57% (2.67%)** | **1.17%** | **+0.00 µs (1.21 µs)** | **+0.00 µs (1.47 µs)** | **0.05%** |
+| | Direct 128-samp, zero-pad + 5-samp taper | 2.24% (3.86%) | 1.17% | +0.00 µs (1.23 µs) | +0.00 µs (1.48 µs) | 0.05% |
+| | Direct 128-samp, edge-pad (`n_pad=256`) | 1.96% (5.46%) | 1.25% | +0.00 µs (1.31 µs) | +0.00 µs (1.43 µs) | 0.05% |
+| | Direct 128-samp, reflect-pad (`n_pad=127`) | 2.95% (5.67%) | 1.70% | +0.00 µs (1.28 µs) | +0.00 µs (1.47 µs) | 0.06% |
+| | Direct 128-samp, circular (no pad) | 1.60% (3.29%) | 1.02% | +0.00 µs (1.31 µs) | +0.00 µs (1.46 µs) | 0.04% |
+| **NP2** ($N=199$) | Unharmonised (no filter) | 21.82% (27.98%) | 21.20% | +3.33 µs (60.20 µs) | +83.33 µs (161.02 µs) | 11.67% |
+| | 5 s raw, 300 Hz only (no 0.5 Hz) | 0.06% (0.07%) | 0.06% | +0.00 µs (0.03 µs) | +0.00 µs (0.03 µs) | 0.02% |
+| | **Direct 128-samp, zero-pad (`n_pad=256`)** | **1.59% (2.47%)** | **1.43%** | **+0.00 µs (3.80 µs)** | **+0.00 µs (1.44 µs)** | **0.18%** |
+| | Direct 128-samp, zero-pad + 5-samp taper | 2.89% (4.33%) | 1.52% | +0.00 µs (3.10 µs) | +0.00 µs (1.41 µs) | 0.17% |
+| | Direct 128-samp, edge-pad (`n_pad=256`) | 2.52% (4.42%) | 1.38% | +0.00 µs (3.77 µs) | +0.00 µs (1.12 µs) | 0.25% |
+| | Direct 128-samp, reflect-pad (`n_pad=127`) | 2.89% (4.03%) | 1.42% | +0.00 µs (3.77 µs) | +0.00 µs (1.12 µs) | 0.27% |
+| | Direct 128-samp, circular (no pad) | 3.54% (4.78%) | 1.96% | +0.00 µs (3.17 µs) | +0.00 µs (2.63 µs) | 0.14% |
+
+- **Standard 30 kHz `ibldsp.waveforms.compute_spike_features` (`direct_zero_256` vs 5 s raw GT)**:
+  - **NP1**: `spike_width_secs` **98.3% exact sample match** (mean diff `-0.14 µs`); `predepolarisation_width_secs` **97.8% exact match** (`0.00 µs`).
+  - **NP2**: `spike_width_secs` **96.5% exact sample match** (mean diff `+0.50 µs`); `predepolarisation_width_secs` **96.0% exact match** (`-0.67 µs`).
+
+#### C2.2 All Waveform Shape Features (`direct_zero_256` vs `unharmonised`, relative to 5 s raw GT)
+
+| Feature | NP1 unharm | **NP1 direct 128-samp** | NP2 unharm | **NP2 direct 128-samp** |
+|---|---:|---:|---:|---:|
+| `spike_width_secs` (10× up, MAE) | 52.23 µs | **1.21 µs** (p95 3.33 µs) | 60.20 µs | **3.80 µs** (p95 3.67 µs) |
+| `predepolarisation_width_secs` (10× up, MAE) | 272.99 µs | **1.47 µs** (p95 3.33 µs) | 161.02 µs | **1.44 µs** (p95 3.33 µs) |
+| `spike_amplitude` (median rel err) | 12.76% | **0.05%** | 11.67% | **0.18%** |
+| `peak_to_trough_ratio_log` (MAE) | 0.3410 | **0.0135** | 0.0819 | **0.0214** |
+| `tip_val` (median rel err) | 52.71% | **1.21%** | 17.82% | **2.01%** |
+| `depolarisation_slope` (median rel err) | 43.65% | **0.04%** | 21.11% | **0.20%** |
+| `repolarisation_slope` (median rel err) | 20.24% | **0.06%** | 10.48% | **0.23%** |
+| `recovery_slope` (median rel err) | 49.96% | **0.59%** | 25.29% | **1.42%** |
+
+#### C2.3 Validation Figure
+
+![**Figure C1.** Post-extraction harmonisation of 128-sample waveforms (`direct_zero_256`) benchmarked against full 5 s raw `TARGET_AP` harmonisation across 1,643 NP1 and 199 NP2 cortical channel-averages.](figures/post_extraction_harmonisation_validation.png)
+
+
+### C3. Median vs Mean Commutativity on Sorted Single Units ($N = 256$)
+
+Because `extract_wfs_cbin` stores `waveforms.templates.npy` as the **per-sample median** (rather than mean) of up to 256 single spikes, linear filtering does not strictly commute with template formation:
+
+$$\mathcal{H}\!\left(\operatorname{median}_i x_i\right) \approx \operatorname{median}_i \mathcal{H}(x_i) \approx \mathcal{H}\!\left(\operatorname{mean}_i x_i\right).$$
+
+To bound this residual error directly on real sorted single units (rather than multi-unit channel averages), we loaded raw per-spike traces (`waveforms.traces.npy`, 256 spikes/unit) across 31 cortical insertions (16 NP1: **1,899** good units across `pykilosort 2.35.0` and `iblsorter 1.12.0`; 15 NP2: **314** good units across `iblsorter 1.9–1.12` and `3.2.0`; 1 NP2 PID had 0 good units with $\ge 256$ spikes) and compared all three constructions. First, `waveforms.templates.npy` matches the recomputed per-sample median to **0.04% L2** (NP1) and **0.00% L2** (NP2), confirming exact trace indexing.
+
+| Probe (all units, $N=256$) | Rel L2 $\mathcal{H}(\text{med})$ vs $\text{med}(\mathcal{H})$ | Rel L2 $\mathcal{H}(\text{med})$ vs $\mathcal{H}(\text{mean})$ | $\Delta W$ ($\mathcal{H}(\text{med}) - \text{med}(\mathcal{H})$) med [IQR] / MAE | $\Delta P$ ($\mathcal{H}(\text{med}) - \text{med}(\mathcal{H})$) med [IQR] / MAE | 30 kHz exact match ($W$ / $P$) |
+|---|---:|---:|---:|---:|---:|
+| **NP1** ($n=1{,}899$, 16 PIDs) | **4.08%** (p95 8.77%) | 4.63% | **+0.00 µs** [13.3 µs] / 19.3 µs | **+0.00 µs** [6.7 µs] / 21.6 µs | 65.9% / 72.7% |
+| **NP2** ($n=314$, 15 PIDs) | **3.03%** (p95 13.06%) | 5.52% | **+0.00 µs** [6.7 µs] / 40.4 µs | **+0.00 µs** [6.7 µs] / 32.3 µs | 71.7% / 78.0% |
+| **NP1 Isocortex** ($n=900$) | **3.70%** (p95 7.23%) | 3.96% | **+0.00 µs** [16.7 µs] / 21.6 µs | **+0.00 µs** [6.7 µs] / 17.2 µs | 61.1% / 74.1% |
+
+**Takeaway:**
+
+- **Zero systematic bias** between post-median harmonisation $\mathcal{H}(\text{med})$ and pre-median harmonisation $\text{med}(\mathcal{H})$: median $\Delta W = 0.00\text{ µs}$ and median $\Delta P = 0.00\text{ µs}$ on both NP1 and NP2 (IQR $6.7\text{–}16.7\text{ µs}$, i.e., $\le 0.5$ sample at 30 kHz).
+- The larger MAE (`19–40 µs`) relative to IQR (`6.7–16.7 µs`) comes from a small fraction of low-SNR / flat-pre-trough units where a single noise bump switches the argmax/argmin location ($\mathcal{H}(\text{med})$ vs $\mathcal{H}(\text{mean})$ has median $\Delta W = 0.00\text{ µs}$, $\Delta P = 0.00\text{ µs}$ too).
+- Across population distributions (regions, layers, probe comparisons), applying `harmonise_waveforms()` directly to stored 128-sample `waveforms.templates.npy` / `clusters.waveforms_peak.npy` is **unbiased (`0.00 µs`)** and agrees with filtering individual spikes before taking the median to **3–4% L2**.
+
+
+### C4. Reference Implementation
+
+`harmonise_waveforms` uses `ibldsp.harmonise.harmonisation_response` and `ibldsp.harmonise.ap_filters`:
+
+```python
+from waveform_harmonise import harmonise_waveforms
+
+# wf: (..., 128), NaN padding channels preserved
+wf_harm = harmonise_waveforms(
+    wf,
+    fs=30_000.0,
+    ap_highpass_on=True,   # True for NP1 (apFilt==1), False for NP2
+    pad_mode="zero",
+    n_pad=256,
+)
+```
+
+Applied to all 108,606 good units in `ibl_neuropixel_brainwide_01/cells_aggregates/2026_W42` in <10 s on a laptop; true NP1 Isocortex (`n = 19,867`, 145 mice) shifts from unharmonised median width `570.0 µs` / predepol `550.0 µs` to harmonised `633.3 µs` / `186.7 µs` (with `iblsorter` and `pykilosort` agreeing to `0.0 µs` on width and `6.7 µs` on predepol). See the companion report [NP1 vs NP2 Unit Waveform Features After AP Filter Harmonisation](#sec-units) for the full cross-probe comparison.

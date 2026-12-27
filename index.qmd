@@ -18,6 +18,7 @@ listing:
       - analyses/2026-05-car-rms/index.qmd
       - analyses/2026-09-multichannel-waveform-features/index.qmd
       - analyses/2026-12-np1-np2-pipeline-invariance/index.qmd
+      - analyses/2026-12-np1-np2-harmonisation/index.qmd
     type: grid
     sort: "date desc"
     fields: [date, title, description, categories]
