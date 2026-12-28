@@ -10,7 +10,7 @@ categories: [waveforms, harmonisation, neuropixels, np1-vs-np2]
 Harmonisation gives both probes the same filter.
 
 1. **It is needed.** Without it, the same cell can look much broader on NP2 than on NP1.
-2. **It does not rescue single spikes.** Their widths are distorted on both probes, and still differ between them. Why is an open question.
+2. **It does not rescue single spikes.** Detection and denoising distort their widths, and not equally on the two probes.
 3. **It works on average waveforms.** NP1 and NP2 units then match in almost every feature and region.
 
 Numbers, confidence intervals and methods are in the [appendix](appendix.qmd).
@@ -67,9 +67,8 @@ Three effects distort single-spike widths, on both probes:
 
 ![How much of the true width is kept (A: slope of measured on true width), and the error on wide and narrow spikes (C, D), against the number of spikes averaged. B: effect of mixing neurons in a channel. Simulated spikes, perfectly aligned.](figures/fig8_stack_order.png){#fig-stack-order}
 
-**Why NP1 and NP2 still differ is an open question.** These effects act on both probes, so they do not explain the gap. In one mouse recorded
-with both probes at once, NP2 has more noise above 3 kHz. Adding that noise to NP1 explains only a small part of the gap, and the gap changes with
-depth ([appendix](appendix.qmd#sec-deviation)). The rest may come from spike detection and denoising, from the probes, or from the tissue.
+**Why do NP1 and NP2 still differ?** In the one mouse we could test, mostly because of our processing: identical spikes added to both
+probes come out narrower on NP2, where the background noise is higher ([last section](#sec-known-spikes)).
 
 ::: {.callout-note collapse="true"}
 ## Raw single spikes of real cortical units
@@ -178,7 +177,20 @@ as filtering the raw signal and extracting the spikes again (@fig-stored-wavefor
   numbers are in the [appendix](appendix.qmd#sec-units).
 - **Do not compare single-spike durations across probes**, even harmonised. With harmonised single-spike
   features, region decoders lose some accuracy on NP2, mostly because of the two durations.
-- **Next: find where the gap comes from**, by adding the same known spikes to NP1 and NP2 recordings and following them through detection
-  and denoising.
+- **Next: find which step to fix**, by repeating the known-spike test below with matched noise, then with a fixed site, then without
+  removal of duplicate events.
 - **Not covered here:** features that depend on the electrode layout, such as spatial spread. The filters
   cannot fix those.
+
+## Where single spikes go wrong {#sec-known-spikes}
+
+**Both probes distort the width in the same way.** Narrow spikes read too wide and wide spikes too narrow (@fig-single-spike-deviation).
+
+![Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median.](figures/fig9_single_spike_deviation.png){#fig-single-spike-deviation}
+
+**The processing adds a gap between probes.** We added the same simulated spikes, at the same places and times, to NP1 and NP2 recordings made
+together in one mouse. Without noise the widths match. After detection and denoising, NP2 reads 21 µs narrower (@fig-known-spikes), close to the
+23 µs seen in the atlas. The gap is 39 µs at the depth where NP2 is noisier, and absent where the noise is similar
+([numbers](appendix.qmd#sec-deviation)).
+
+![Known spikes added to NP1 and NP2 recordings of the same mouse. A: share detected, by amplitude. B: mean width at each stage, for the spikes found on both probes; bars: 95 % confidence interval over time windows.](figures/fig11_known_spikes.png){#fig-known-spikes}
