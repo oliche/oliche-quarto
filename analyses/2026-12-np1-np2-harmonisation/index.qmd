@@ -10,7 +10,7 @@ categories: [waveforms, harmonisation, neuropixels, np1-vs-np2]
 Harmonisation gives both probes the same filter.
 
 1. **It is needed.** Without it, the same cell can look much broader on NP2 than on NP1.
-2. **It does not rescue single spikes.** Spike durations still disagree, because noise decides where they are measured.
+2. **It does not rescue single spikes.** Their widths are distorted on both probes, and still differ between them. Why is an open question.
 3. **It works on average waveforms.** NP1 and NP2 units then match in almost every feature and region.
 
 Numbers, confidence intervals and methods are in the [appendix](appendix.qmd).
@@ -18,23 +18,23 @@ Numbers, confidence intervals and methods are in the [appendix](appendix.qmd).
 ## NP1 and NP2 need harmonisation
 
 Here we simulate four neurons and record each one from the same electrode position on both probes. Only the probe's
-filter differs, and it is enough to change the shape. After harmonisation the two recordings are identical.
+filter differs, and it is enough to change the shape (@fig-synthetic-neurons). After harmonisation the two recordings are identical.
 
-![Four model neurons seen by NP1 (blue) and NP2 (pink), before (top) and after (bottom) harmonisation. Width is the time from the negative peak to the highest point after it. The basket cell model has a late second bump, which sets its width.](figures/fig1_synthetic_neurons.png)
+![Four model neurons seen by NP1 (blue) and NP2 (pink), before (top) and after (bottom) harmonisation. Width is the time from the negative peak to the highest point after it. The basket cell model has a late second bump, which sets its width.](figures/fig1_synthetic_neurons.png){#fig-synthetic-neurons}
 
 Real recordings show the same thing. Below are the average waveforms of about 81,000 NP1 and 15,000 NP2 sorted units. Before
 harmonisation, NP2 spikes rebound less and recover more slowly, most clearly in the forebrain. Flip to "After": the two
-probes nearly overlap in every region.
+probes nearly overlap in every region (@fig-unit-waveforms-before, @fig-unit-waveforms-after).
 
 ::: {.panel-tabset group="state"}
 
 ### Before
 
-![Average waveforms of sorted units, by brain region. Line: median; band: middle half of the units. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/fig2_unit_waveforms_before.png){group="waveforms"}
+![Average waveforms of sorted units, by brain region. Line: median; band: middle half of the units. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/fig2_unit_waveforms_before.png){#fig-unit-waveforms-before group="waveforms"}
 
 ### After
 
-![Average waveforms of sorted units, by brain region. Line: median; band: middle half of the units. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/fig2_unit_waveforms_after.png){group="waveforms"}
+![Average waveforms of sorted units, by brain region. Line: median; band: middle half of the units. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/fig2_unit_waveforms_after.png){#fig-unit-waveforms-after group="waveforms"}
 
 :::
 
@@ -42,121 +42,135 @@ probes nearly overlap in every region.
 
 The channel features of the atlas are measured on single spikes, then summarised per channel. Flip between the tabs:
 harmonisation moves the violins, but the two probes still disagree. Spike width even gets worse, with NP2 now narrower in
-every region.
+every region (@fig-single-durations-before, @fig-single-durations-after).
 
 ::: {.panel-tabset group="state"}
 
 ### Before
 
-![Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_durations_before.png){group="single"}
+![Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_durations_before.png){#fig-single-durations-before group="single"}
 
 ### After
 
-![Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_durations_after.png){group="single"}
+![Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_durations_after.png){#fig-single-durations-after group="single"}
 
 :::
 
-**The reason is noise.** A duration is the time between two extreme points. The bump that follows a spike is
-shallow, so in a single spike its highest point is often just noise. The simulated pyramidal cell shows it: its true width
-never changes, but the width measured on single spikes varies widely.
+Three effects distort single-spike widths, on both probes:
 
-![One simulated neuron with real NP1 noise added, after harmonisation. Top: example waveforms (blue) and the noise-free spike (black). Bottom: the width measured on 1,000 of them.](figures/fig3_noise_illustration.png)
+1. **Noise scatters the width.** The bump that follows a spike is shallow, so in a raw single spike its highest point is often just
+   noise (@fig-noise-illustration).
+2. **The denoising network shortens wide spikes**, by about 200 µs, even when there is no noise at all (@fig-stack-order).
+3. **A channel mixes several neurons.** The network alone keeps about 60 % of the true differences in width; atlas channels keep about 17 %.
 
-This would not matter if both probes made the same error, but their noise differs. In real cortical units, single
-spikes bias the width more on NP2 than on NP1. The bias is gone after averaging a few tens of spikes.
+![One simulated neuron with real NP1 noise added, after harmonisation, without denoising. Top: example waveforms (blue) and the noise-free spike (black). Bottom: the width measured on 1,000 of them.](figures/fig3_noise_illustration.png){#fig-noise-illustration}
 
-![Error on the durations of real cortical units against the number of spikes averaged, after harmonisation. Band: 95 % confidence interval over mice.](figures/fig4_n_scaling.png)
+![How much of the true width is kept (A: slope of measured on true width), and the error on wide and narrow spikes (C, D), against the number of spikes averaged. B: effect of mixing neurons in a channel. Simulated spikes, perfectly aligned.](figures/fig8_stack_order.png){#fig-stack-order}
+
+**Why NP1 and NP2 still differ is an open question.** These effects act on both probes, so they do not explain the gap. In one mouse recorded
+with both probes at once, NP2 has more noise above 3 kHz. Adding that noise to NP1 explains only a small part of the gap, and the gap changes with
+depth ([appendix](appendix.qmd#sec-deviation)). The rest may come from spike detection and denoising, from the probes, or from the tissue.
 
 ::: {.callout-note collapse="true"}
-## Why is NP2 narrower in the violins, but wider here?
-The size of the bias depends on the probe, and its direction depends on the processing. The violins use spikes cleaned by
-the DARTsort denoiser; this last figure uses raw spikes. Pure noise passed through the first pipeline also comes out
-narrower on NP2, with no spike in it.
+## Raw single spikes of real cortical units
+Without the network, single spikes bias the width more on NP2 than on NP1, and towards wider spikes. The bias is gone after averaging
+a few tens of spikes (@fig-n-scaling).
+
+![Error on the durations of real cortical units against the number of spikes averaged, after harmonisation, without denoising. Band: 95 % confidence interval over mice.](figures/fig4_n_scaling.png){#fig-n-scaling}
 :::
 
 ## It works on average waveforms
 
-We now measure the same features on the average waveform of each sorted unit, up to 256 spikes per unit, across the whole brain.
+We now measure the same features on the average waveform of each sorted unit, across the whole brain. "Average" means the median of up to
+256 spikes, as stored by the IBL extraction. Mean and median give nearly the same widths.
 Flip any pair of tabs: all of them switch together, and the axes do not move.
 
 ### Durations
+
+See @fig-average-durations-before and @fig-average-durations-after.
 
 ::: {.panel-tabset group="state"}
 
 ### Before
 
-![Durations of average waveforms, by brain region.](figures/average_durations_before.png){group="average"}
+![Durations of average waveforms, by brain region.](figures/average_durations_before.png){#fig-average-durations-before group="average"}
 
 ### After
 
-![Durations of average waveforms, by brain region.](figures/average_durations_after.png){group="average"}
+![Durations of average waveforms, by brain region.](figures/average_durations_after.png){#fig-average-durations-after group="average"}
 
 :::
 
 ### Shape
 
+See @fig-average-shape-before and @fig-average-shape-after.
+
 ::: {.panel-tabset group="state"}
 
 ### Before
 
-![Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).](figures/average_shape_before.png){group="average"}
+![Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).](figures/average_shape_before.png){#fig-average-shape-before group="average"}
 
 ### After
 
-![Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).](figures/average_shape_after.png){group="average"}
+![Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).](figures/average_shape_after.png){#fig-average-shape-after group="average"}
 
 :::
 
 ### Slopes
 
+See @fig-average-slopes-before and @fig-average-slopes-after.
+
 ::: {.panel-tabset group="state"}
 
 ### Before
 
-![Slopes of the spike going down and coming back up.](figures/average_slopes_before.png){group="average"}
+![Slopes of the spike going down and coming back up.](figures/average_slopes_before.png){#fig-average-slopes-before group="average"}
 
 ### After
 
-![Slopes of the spike going down and coming back up.](figures/average_slopes_after.png){group="average"}
+![Slopes of the spike going down and coming back up.](figures/average_slopes_after.png){#fig-average-slopes-after group="average"}
 
 :::
 
 ### Amplitude and recovery
 
+See @fig-average-others-before and @fig-average-others-after.
+
 ::: {.panel-tabset group="state"}
 
 ### Before
 
-![Spike amplitude and recovery slope. These differed little to begin with.](figures/average_others_before.png){group="average"}
+![Spike amplitude and recovery slope. These differed little to begin with.](figures/average_others_before.png){#fig-average-others-before group="average"}
 
 ### After
 
-![Spike amplitude and recovery slope. These differed little to begin with.](figures/average_others_after.png){group="average"}
+![Spike amplitude and recovery slope. These differed little to begin with.](figures/average_others_after.png){#fig-average-others-after group="average"}
 
 :::
 
 ### What still differs
 
 - **Peak-to-trough ratio, in cortex and thalamus.** Most of the gap closes, but the rebound after the spike stays slightly
-  smaller on NP2. In cortex this mainly affects broad spikes (figure below). Neither noise nor a wrong filter frequency
+  smaller on NP2. In cortex this mainly affects broad spikes (@fig-cortex-narrow-broad). Neither noise nor a wrong filter frequency
   explains it; the cause is open.
 - **Spike width in the striatum (CNU).** Its units split almost evenly between narrow and broad spikes, so a small
   change in the mix moves the median a lot. In the caudoputamen, where most NP2 units are, narrow and broad units each match.
 
-![Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.](figures/fig7_cortex_narrow_broad.png)
+![Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.](figures/fig7_cortex_narrow_broad.png){#fig-cortex-narrow-broad}
 
 ## How harmonisation works
 
 NP1 has a built-in filter that removes slow signals and also shifts them in time. NP2 does not. We
 cannot safely undo the NP1 filter, so we bring both probes to a common response. NP1 data is filtered
-once more, backwards in time, which cancels the shift. NP2 data is filtered forwards and backwards.
+once more, backwards in time, which cancels the shift. NP2 data is filtered forwards and backwards (@fig-filters).
 
-![Filter of each probe, and the common response after harmonisation.](figures/fig5_filters.png)
+![Filter of each probe, and the common response after harmonisation.](figures/fig5_filters.png){#fig-filters}
 
 **There is no need to go back to the raw recordings.** Filtering the stored average waveforms gives nearly the same result
-as filtering the raw signal and extracting the spikes again.
+as filtering the raw signal and extracting the spikes again (@fig-stored-waveforms).
 
-![A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised).](figures/fig6_stored_waveforms.png)
+![A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised).](figures/fig6_stored_waveforms.png){#fig-stored-waveforms}
 
 ## What to do next
 
@@ -164,8 +178,7 @@ as filtering the raw signal and extracting the spikes again.
   numbers are in the [appendix](appendix.qmd#sec-units).
 - **Do not compare single-spike durations across probes**, even harmonised. With harmonised single-spike
   features, region decoders lose some accuracy on NP2, mostly because of the two durations.
-- **Next: look into the single-spike denoiser.** Atlas channel features come from spikes cleaned by the DARTsort denoiser,
-  and noise alone comes out of that processing narrower on NP2 than on NP1. Better denoising could make single spikes
-  comparable too. We are working on this in a related project.
+- **Next: find where the gap comes from**, by adding the same known spikes to NP1 and NP2 recordings and following them through detection
+  and denoising.
 - **Not covered here:** features that depend on the electrode layout, such as spatial spread. The filters
   cannot fix those.

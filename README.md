@@ -14,6 +14,12 @@
    ---
    ```
 3. Write your analysis below the front matter (markdown + code cells)
+   - Number every figure: give it a caption and an id starting with `fig-`, and cite it in the text by that id. Quarto does the numbering, so never type a number by hand.
+     ```markdown
+     The width drops with depth (@fig-width-depth).
+
+     ![Spike width against depth.](figures/width_depth.png){#fig-width-depth}
+     ```
 4. Render and publish — **always from the project root:**
 
    - [ ] `quarto render` — re-renders all pages with a consistent CSS; unchanged notebooks use cached outputs (`_freeze/`) so this is fast

@@ -43,7 +43,7 @@ categories: [tag1, tag2]
 
 - Use `{python}` code cells
 - Math: `$inline$` and `$$display$$` (MathJax, works in HTML output)
-- **Figures:** save explicitly to `figures/` and reference with `![caption](figures/foo.png)`.
+- **Figures:** save explicitly to `figures/` and reference with `![caption](figures/foo.png){#fig-foo}`.
   Do NOT rely on `plt.show()` inline — `.gitignore` blocks `*_files/` so Quarto's default
   `index_files/figure-html/` output path is ignored by git and the image won't deploy.
   Pattern:
@@ -54,7 +54,10 @@ categories: [tag1, tag2]
   plt.savefig("figures/foo.png", dpi=150)
   plt.close()
   ```
-  Then in markdown: `![caption](figures/foo.png)`
+  Then in markdown: `![caption](figures/foo.png){#fig-foo}`
+- **Number every figure:** each one needs a caption and an id starting with `fig-`, and is cited in the text as `@fig-foo`.
+  Quarto does the numbering, so never type a number by hand. On an appendix page, set `crossref: fig-title` and
+  `fig-prefix` in the front matter so its numbers are not confused with those of the main page.
 
 ### 3. Register the new file in `_quarto.yml`
 

@@ -4,6 +4,9 @@ description: "Full numbers, confidence intervals and methods."
 date: "2026-12-27"
 author: "Olivier Winter"
 toc-depth: 4
+crossref:
+  fig-title: "Appendix figure"
+  fig-prefix: "appendix figure"
 ---
 
 Reference material for the [main report](index.qmd). Sections B and C are two technical notes.
@@ -77,7 +80,66 @@ From the diagnostics of 2026-12-23 (16 cortical recordings per probe type):
 - Giving NP2 the NP1 spectrum removes the width gap (+18 us [-12, +44]) but overshoots predepolarisation (+31 us [+5, +52]).
 - Decoders: without the two duration features, most of the NP2 accuracy lost with harmonised AP features comes back.
 
+### A5. Noise, network and averaging {#sec-stack}
+
+Slope of the measured on the true width, for 600 NP1 units (all regions, SNR of at least 4, median 6.9). 1: differences in width are kept, 0: they are lost.
+
+| Spikes | Averaged, no network | Median, no network | Averaged, then network | Averaged, rescaled, then network | Network, then averaged | Network, mean of the widths | No network, mean of the widths |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.70 | 0.70 | 0.58 | 0.58 | 0.58 | 0.58 | 0.70 |
+| 2 | 0.76 | 0.76 | 0.60 | 0.67 | 0.59 | 0.58 | 0.67 |
+| 4 | 0.86 | 0.86 | 0.61 | 0.74 | 0.59 | 0.58 | 0.67 |
+| 8 | 0.92 | 0.90 | 0.62 | 0.79 | 0.60 | 0.58 | 0.68 |
+| 16 | 0.95 | 0.94 | 0.61 | 0.83 | 0.60 | 0.58 | 0.69 |
+| 32 | 0.96 | 0.96 | 0.61 | 0.85 | 0.60 | 0.58 | 0.68 |
+| 64 | 0.97 | 0.96 | 0.61 | 0.87 | 0.60 | 0.58 | 0.68 |
+| 128 | 0.97 | 0.97 | 0.61 | 0.88 | 0.60 | 0.58 | 0.68 |
+| 256 | 0.98 | 0.97 | 0.61 | 0.88 | 0.60 | 0.58 | 0.68 |
+| 512 | 0.98 | 0.98 | 0.61 | 0.89 | 0.60 | 0.58 | 0.68 |
+
+- **Simulation:** harmonised unit averages in units of channel RMS, real NP1 noise of RMS 1, 121 samples, the DARTsort single-channel network
+  and the feature code of the release. Spikes are perfectly aligned, with a constant amplitude.
+- **Averaged** means the mean waveform here. Unit waveforms elsewhere in this report are medians; both behave alike.
+- **No noise:** slope 0.99 without the network, 0.61 with it.
+- **Rescaled:** the network expects noise of RMS 1. An average of N spikes is multiplied by sqrt(N) before the network, which makes the spike larger.
+- **Atlas channels** holding the same units: slope 0.17 [0.15, 0.19].
+- **Mixing:** with 100, 50, 25, 10 and 0 % of the spikes from the known unit and the others from random units of the same region, the slope is
+  0.58, 0.38, 0.28, 0.22 and 0.18.
+- **Limit:** in real NP1 cortical units (no network, slope on the 256-spike average) the slope is 0.72, 0.89, 0.94 and 0.97 for 1, 4, 16 and 64 spikes.
+  The simulated cortical units give 0.87, 0.95, 0.98 and 0.99, so real spikes are noisier than the simulated ones.
+- **NP2 offset:** -23 us [-27, -19] at equal true width and region (33 NP2 mice), from -5 us in MB to -41 us in TH.
+
+### A6. To investigate: single-spike deviation from the true value {#sec-deviation}
+
+After harmonisation, the atlas channels are still far from the average waveform of the sorted unit on the same channel (@fig-single-spike-deviation).
+
+![Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median.](figures/fig9_single_spike_deviation.png){#fig-single-spike-deviation}
+
+- **Same pattern on both probes.** Narrow spikes read too wide and wide spikes too narrow: from about +150 us below 200 us to about -600 us above 900 us.
+- **Reading the slope:** the deviation contains the true value, so a channel that always gave the same width would fall on a slope of -1. The widths keep about 15 % of the true differences.
+- **It does not explain the gap between probes.** NP2 is only 23 us lower at equal true width.
+
+**The gap between probes, in the same mouse.** One NP1 and one four-shank NP2 recorded together: 7 recordings, two depths, sites facing each other
+to within the depth match (@fig-same-mouse).
+
+![NP1 and NP2 in the same mouse at the same time, after harmonisation. A: noise of NP2 relative to NP1; line: mean of 7 recordings, band: range. B: median single-spike width of the channels; "NP1 + noise" is the NP1 recording with the missing NP2 noise added before detection.](figures/fig10_same_mouse.png){#fig-same-mouse}
+
+- **Noise:** NP2 has 3 to 5 dB more above 6 kHz, and also without any reference. Below 1.5 kHz it has 1 to 2 dB less, about half of it because
+  the NP2 reference covers a shorter span.
+- **Width:** at the upper sites NP2 is 61 us narrower, of which the added noise explains about 12 us. At the lower sites NP2 is 19 us wider.
+- **Small events** (SNR below 3) are more common on NP2: 55 against 27 % (upper), 46 against 19 % (lower). Noise explains about half of this.
+  Removing small and positive events is not a fix: the gap shrinks to -18 us at the upper sites, but grows to +67 us at the lower ones.
+- **Limits:** one mouse, so the 7 recordings are not independent. The probes are close but not in the same tissue. The added noise is
+  independent between sites, which real noise may not be.
+- **Open question:** detection and denoising, the probes, or the tissue?
+
 ## B. NP1 vs NP2 unit features {#sec-units}
+
+::: {.callout-important}
+## Correction
+This section attributes the single-spike width gap to noise alone. Averaging does remove the gap, but the denoising network and the mixing of
+units in a channel also distort single-spike widths (section [A5](#sec-stack)), and the cause of the NP2 offset is not proven (section [A6](#sec-deviation)).
+:::
 
 ### B0. Summary and verdict
 
@@ -152,7 +214,7 @@ Measuring each unit's feature shift at $N \in \{1, 4, 16, 64\}$ relative to its 
 - **Positive control (unharmonised at $N=256$, excl. NP2 recording A):** `+112.0 µs` on `spike_width_secs` and `-195.5 µs` on `predepolarisation_width_secs`.
 - **Artifact catch (NP2 recording A):** 15/17 cortical units on this recording show `hW == uW ≈ 850 µs` and `hP == uP ≈ 790 µs` (zero shift under $|H_{300}|^2$), the signature of a ~610 Hz sinusoidal oscillation (`850 + 790 = 1640 µs` period). Similarly, `SWC_015` (`dae7e5b4`, NP1) has 7 units with `12.2 µV` median amplitude and `hP = 667 µs`.
 
-![**Figure B1.** Direct $N$-scaling test in Isocortex across 16 NP1 and 15 NP2 mice ($n_\text{avail} \ge 256$). Top: absolute NP2 − NP1 gap (unharmonised positive control vs harmonised 10× and 30 kHz). Bottom: paired within-unit noise bias $\text{value}(N) - \text{value}(256)$ with 95% mouse bootstrap CIs.](figures/unit_n_scaling.png)
+![Direct $N$-scaling test in Isocortex across 16 NP1 and 15 NP2 mice ($n_\text{avail} \ge 256$). Top: absolute NP2 − NP1 gap (unharmonised positive control vs harmonised 10× and 30 kHz). Bottom: paired within-unit noise bias $\text{value}(N) - \text{value}(256)$ with 95% mouse bootstrap CIs.](figures/unit_n_scaling.png){#fig-unit-n-scaling}
 
 
 ### B3. Brainwide NP1 vs NP2 Comparison (Phase 4)
@@ -178,9 +240,9 @@ Measuring each unit's feature shift at $N \in \{1, 4, 16, 64\}$ relative to its 
 
 *\*CNU decomposition:* `82%` of NP2 CNU units are in caudoputamen (`CP`, vs `41%` on NP1) and `10%` in `GPe` (vs `6%` on NP1). In `CP`, narrow-spiking units (`<450 µs`) make up **41.5% (NP1)** vs **42.1% (NP2)** — right near the 50% median boundary, causing per-mouse medians to flip between the narrow (~265 µs) and broad (~700 µs) modes. Stratified by mode, **both `CP` modes match zero** (`Broad >=450 µs`: **`+18.7 [-57.4, +93.6]` µs**; `Narrow <450 µs`: **`+5.5 [-15.9, +29.5]` µs**), and **`GPe` matches zero** (`+16.4 [-58.1, +83.1]` µs).
 
-![**Figure B2.** Positive control: unharmonised unit waveform features across all 8 Cosmos regions (NP1 left in blue, NP2 right in pink; numbers give NP2 − NP1 median difference in units of NP1 SD, bold when $\ge 0.3$). Large hardware-filter distortions are present on `spike_width`, `predepol_width`, `peak_to_trough_ratio_log`, `tip_val`, and slopes.](figures/unit_violins_unharmonised.png)
+![Positive control: unharmonised unit waveform features across all 8 Cosmos regions (NP1 left in blue, NP2 right in pink; numbers give NP2 − NP1 median difference in units of NP1 SD, bold when $\ge 0.3$). Large hardware-filter distortions are present on `spike_width`, `predepol_width`, `peak_to_trough_ratio_log`, `tip_val`, and slopes.](figures/unit_violins_unharmonised.png){#fig-unit-violins-unharmonised}
 
-![**Figure B3.** After 300 Hz AP filter harmonisation (`direct_zero_256`), `predepol_width`, `tip_val`, `depolarisation_slope`, `repolarisation_slope`, `recovery_slope`, and `spike_width` collapse onto alignment across all 8 Cosmos regions. Only `peak_to_trough_ratio_log` retains a modest residual (+0.37 SD in Isocortex, +0.35 SD in TH; down from +1.17 / +1.63 SD).](figures/unit_violins_harmonised.png)
+![After 300 Hz AP filter harmonisation (`direct_zero_256`), `predepol_width`, `tip_val`, `depolarisation_slope`, `repolarisation_slope`, `recovery_slope`, and `spike_width` collapse onto alignment across all 8 Cosmos regions. Only `peak_to_trough_ratio_log` retains a modest residual (+0.37 SD in Isocortex, +0.35 SD in TH; down from +1.17 / +1.63 SD).](figures/unit_violins_harmonised.png){#fig-unit-violins-harmonised}
 
 #### B3.1b Unharmonised vs Harmonised Discrepancy Across All Waveform Features (Isocortex)
 
@@ -232,7 +294,7 @@ Harmonisation attenuates both probes' peak-to-trough amplitude by ~12–13% (NP1
 - **Beryl cortical areas ($\ge 4$ mice/probe):** 9/11 areas (`MOs`, `VISp`, `ACAd`, `MOp`, `RSPagl`, `ACAv`, `PL`, `RSPd`, `RSPv`) span zero on `spike_width_secs`; `VISpm` (`+78.1 µs`) and `VISam` (`+175.4 µs`, 8 NP2 mice) are positive. 10/11 areas span zero on `predepolarisation_width_secs` (`VISp` `-32.0 [-58.9, -8.9]` µs).
 - **NP2 sorter versions (`wf_version`):** `3.2.0` (`669.6 µs`), `iblsorter_1.12.0` (`668.0 µs`), and `iblsorter_1.9.1` (`671.0 µs`) agree within `3 µs` on Isocortex mouse-mean width (`iblsorter_1.10.0` is `604.5 µs` across 7 mice / 615 units).
 
-![**Figure B4.** Isocortex breakdown after 300 Hz harmonisation: (A) bimodal spike-width KDE (narrow mode identical at ~230 µs; broad mode shifts from raw 570 vs 713 µs to harmonised 633 vs 663 µs), (B) NP2 − NP1 gap by cortical layer, (C) amplitude-matched bins, and (D) Beryl cortical areas with $\ge 4$ NP2 mice.](figures/unit_isocortex_area_layer_confounds.png)
+![Isocortex breakdown after 300 Hz harmonisation: (A) bimodal spike-width KDE (narrow mode identical at ~230 µs; broad mode shifts from raw 570 vs 713 µs to harmonised 633 vs 663 µs), (B) NP2 − NP1 gap by cortical layer, (C) amplitude-matched bins, and (D) Beryl cortical areas with $\ge 4$ NP2 mice.](figures/unit_isocortex_area_layer_confounds.png){#fig-unit-isocortex-area-layer-confounds}
 
 #### B3.3 Interpreting the Residual `peak_to_trough_ratio_log` (+0.14) and Broad-Mode Width (+23 µs)
 
@@ -348,7 +410,7 @@ Why this fits comfortably inside 128 samples:
 
 #### C2.3 Validation Figure
 
-![**Figure C1.** Post-extraction harmonisation of 128-sample waveforms (`direct_zero_256`) benchmarked against full 5 s raw `TARGET_AP` harmonisation across 1,643 NP1 and 199 NP2 cortical channel-averages.](figures/post_extraction_harmonisation_validation.png)
+![Post-extraction harmonisation of 128-sample waveforms (`direct_zero_256`) benchmarked against full 5 s raw `TARGET_AP` harmonisation across 1,643 NP1 and 199 NP2 cortical channel-averages.](figures/post_extraction_harmonisation_validation.png){#fig-post-extraction-harmonisation-validation}
 
 
 ### C3. Median vs Mean Commutativity on Sorted Single Units ($N = 256$)
