@@ -15,7 +15,7 @@ Reference material for the [main report](index.qmd). Sections B and C are two te
 
 How the figures of the main report were made, with the numbers behind them.
 
-### A1. Agreement between probes, single spikes against averages
+### A1. Agreement between probes, single spikes against averages {#sec-agreement}
 
 Mean over the 8 Cosmos regions of |NP2 median - NP1 median|, in SD of NP1 within the region. Lower is better.
 
@@ -29,10 +29,16 @@ Mean over the 8 Cosmos regions of |NP2 median - NP1 median|, in SD of NP1 within
 | `repolarisation_slope` | 0.31 | 0.26 | 0.09 | 0.08 |
 | `spike_amplitude` | 0.30 | 0.27 | 0.08 | 0.09 |
 | `recovery_slope` | 0.28 | 0.25 | 0.16 | 0.07 |
+| `spatial_spread_um` | 1.44 | 1.45 | 0.49 | 0.47 |
+| `slowness_s_per_m` | 0.16 | 0.18 | 0.11 | 0.10 |
 
 - **Single spikes:** channel features (single spikes denoised by DARTsort, summarised per channel), up to 6,000 channels per probe type and region,
   randomly sampled. "Before" is the paper pipeline (`__paper` columns), "after" the `2026_W52_harmonised` release.
 - **Averages:** good units with at least 100 spikes, 10x upsampled features (`up__*` and `harm_up__*`), same cohort as section B3.
+- **Spatial spread and slowness of averages:** up to 1,000 units per region and probe type, 30 kHz, on the sites within 150 um of the peak site, as for the
+  single spikes.
+- **Site spacing:** in simulated spikes seen by both layouts, NP2 reads 0.6 to 1.1 um less spread. Spikes at the end of the recorded sites read
+  about 5 to 11 um less on both, which may matter more on NP2, where a shank often has only 0.7 mm of sites. This is not tested.
 - The two are not paired: they differ in unit of observation (channel or sorted unit) and in denoising, and SDs differ, so
   compare before with after rather than single spikes with averages. The within-unit test is in section B2.
 - Violins and medians pool units or channels; the confidence intervals of section B are over mice.
@@ -81,6 +87,10 @@ From the diagnostics of 2026-12-23 (16 cortical recordings per probe type):
 - Decoders: without the two duration features, most of the NP2 accuracy lost with harmonised AP features comes back.
 
 ### A5. Noise, network and averaging {#sec-stack}
+
+The network shortens wide spikes whatever the number of spikes averaged (@fig-stack-order).
+
+![How much of the true width is kept (A: slope of measured on true width), and the error on wide and narrow spikes (C, D), against the number of spikes averaged. B: effect of mixing neurons in a channel. Simulated spikes, perfectly aligned.](figures/fig8_stack_order.png){#fig-stack-order}
 
 Slope of the measured on the true width, for 600 NP1 units (all regions, SNR of at least 4, median 6.9). 1: differences in width are kept, 0: they are lost.
 

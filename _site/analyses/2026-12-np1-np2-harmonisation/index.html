@@ -168,10 +168,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#it-does-not-work-on-single-spikes" id="toc-it-does-not-work-on-single-spikes" class="nav-link" data-scroll-target="#it-does-not-work-on-single-spikes">It does not work on single spikes</a></li>
   <li><a href="#it-works-on-average-waveforms" id="toc-it-works-on-average-waveforms" class="nav-link" data-scroll-target="#it-works-on-average-waveforms">It works on average waveforms</a>
   <ul class="collapse">
-  <li><a href="#durations" id="toc-durations" class="nav-link" data-scroll-target="#durations">Durations</a></li>
-  <li><a href="#shape" id="toc-shape" class="nav-link" data-scroll-target="#shape">Shape</a></li>
-  <li><a href="#slopes" id="toc-slopes" class="nav-link" data-scroll-target="#slopes">Slopes</a></li>
-  <li><a href="#amplitude-and-recovery" id="toc-amplitude-and-recovery" class="nav-link" data-scroll-target="#amplitude-and-recovery">Amplitude and recovery</a></li>
   <li><a href="#what-still-differs" id="toc-what-still-differs" class="nav-link" data-scroll-target="#what-still-differs">What still differs</a></li>
   </ul></li>
   <li><a href="#how-harmonisation-works" id="toc-how-harmonisation-works" class="nav-link" data-scroll-target="#how-harmonisation-works">How harmonisation works</a></li>
@@ -229,7 +225,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><strong>It is needed.</strong> Without it, the same cell can look much broader on NP2 than on NP1.</li>
 <li><strong>It does not rescue single spikes.</strong> Detection and denoising distort their widths, and not equally on the two probes.</li>
-<li><strong>It works on average waveforms.</strong> NP1 and NP2 units then match in almost every feature and region.</li>
+<li><strong>It works on average waveforms.</strong> The shape of NP1 and NP2 units then matches in almost every feature and region.</li>
 </ol>
 <p>Numbers, confidence intervals and methods are in the <a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html">appendix</a>.</p>
 <section id="np1-and-np2-need-harmonisation" class="level2">
@@ -278,30 +274,30 @@ Figure&nbsp;3: Average waveforms of sorted units, by brain region. Line: median;
 </section>
 <section id="it-does-not-work-on-single-spikes" class="level2">
 <h2 class="anchored" data-anchor-id="it-does-not-work-on-single-spikes">It does not work on single spikes</h2>
-<p>The channel features of the atlas are measured on single spikes, then summarised per channel. Flip between the tabs: harmonisation moves the violins, but the two probes still disagree. Spike width even gets worse, with NP2 now narrower in every region (<a href="#fig-single-durations-before" class="quarto-xref">Figure&nbsp;4</a>, <a href="#fig-single-durations-after" class="quarto-xref">Figure&nbsp;5</a>).</p>
+<p>The channel features of the atlas are measured on single spikes, then summarised per channel. Flip between the tabs: harmonisation moves the violins, but the two probes still disagree (<a href="#fig-single-before" class="quarto-xref">Figure&nbsp;4</a>, <a href="#fig-single-after" class="quarto-xref">Figure&nbsp;5</a>). Spike width even gets worse, with NP2 now narrower in every region.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">After</a></li></ul>
 <div class="tab-content" data-group="state">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
-<div id="fig-single-durations-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="single">
+<div id="fig-single-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="single">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-single-durations-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/single_durations_before.png" class="lightbox" data-gallery="single" title="Figure&nbsp;4: Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum."><img src="figures/single_durations_before.png" class="img-fluid figure-img"></a>
+<div aria-describedby="fig-single-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/single_before.png" class="lightbox" data-gallery="single" title="Figure&nbsp;4: The ten features measured on single spikes, before harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum."><img src="figures/single_before.png" class="img-fluid figure-img"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-single-durations-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-single-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The ten features measured on single spikes, before harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.
 </figcaption>
 </figure>
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div id="fig-single-durations-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="single">
+<div id="fig-single-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="single">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-single-durations-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/single_durations_after.png" class="lightbox" data-gallery="single" title="Figure&nbsp;5: Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum."><img src="figures/single_durations_after.png" class="img-fluid figure-img"></a>
+<div aria-describedby="fig-single-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/single_after.png" class="lightbox" data-gallery="single" title="Figure&nbsp;5: The ten features measured on single spikes, after harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum."><img src="figures/single_after.png" class="img-fluid figure-img"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-single-durations-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-single-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: The ten features measured on single spikes, after harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.
 </figcaption>
 </figure>
 </div>
@@ -311,7 +307,7 @@ Figure&nbsp;5: Durations measured on single spikes, by brain region. Black lines
 <p>Three effects distort single-spike widths, on both probes:</p>
 <ol type="1">
 <li><strong>Noise scatters the width.</strong> The bump that follows a spike is shallow, so in a raw single spike its highest point is often just noise (<a href="#fig-noise-illustration" class="quarto-xref">Figure&nbsp;6</a>).</li>
-<li><strong>The denoising network shortens wide spikes</strong>, by about 200 µs, even when there is no noise at all (<a href="#fig-stack-order" class="quarto-xref">Figure&nbsp;7</a>).</li>
+<li><strong>The denoising network shortens wide spikes</strong>, by about 200 µs, even when there is no noise at all (<a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html#sec-stack">appendix</a>).</li>
 <li><strong>A channel mixes several neurons.</strong> The network alone keeps about 60 % of the true differences in width; atlas channels keep about 17 %.</li>
 </ol>
 <div id="fig-noise-illustration" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -321,16 +317,6 @@ Figure&nbsp;5: Durations measured on single spikes, by brain region. Black lines
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-noise-illustration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6: One simulated neuron with real NP1 noise added, after harmonisation, without denoising. Top: example waveforms (blue) and the noise-free spike (black). Bottom: the width measured on 1,000 of them.
-</figcaption>
-</figure>
-</div>
-<div id="fig-stack-order" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-stack-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/fig8_stack_order.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: How much of the true width is kept (A: slope of measured on true width), and the error on wide and narrow spikes (C, D), against the number of spikes averaged. B: effect of mixing neurons in a channel. Simulated spikes, perfectly aligned."><img src="figures/fig8_stack_order.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stack-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: How much of the true width is kept (A: slope of measured on true width), and the error on wide and narrow spikes (C, D), against the number of spikes averaged. B: effect of mixing neurons in a channel. Simulated spikes, perfectly aligned.
 </figcaption>
 </figure>
 </div>
@@ -347,14 +333,14 @@ Figure&nbsp;7: How much of the true width is kept (A: slope of measured on true 
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Without the network, single spikes bias the width more on NP2 than on NP1, and towards wider spikes. The bias is gone after averaging a few tens of spikes (<a href="#fig-n-scaling" class="quarto-xref">Figure&nbsp;8</a>).</p>
+<p>Without the network, single spikes bias the width more on NP2 than on NP1, and towards wider spikes. The bias is gone after averaging a few tens of spikes (<a href="#fig-n-scaling" class="quarto-xref">Figure&nbsp;7</a>).</p>
 <div id="fig-n-scaling" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-n-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/fig4_n_scaling.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: Error on the durations of real cortical units against the number of spikes averaged, after harmonisation, without denoising. Band: 95 % confidence interval over mice."><img src="figures/fig4_n_scaling.png" class="img-fluid figure-img"></a>
+<a href="figures/fig4_n_scaling.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: Error on the durations of real cortical units against the number of spikes averaged, after harmonisation, without denoising. Band: 95 % confidence interval over mice."><img src="figures/fig4_n_scaling.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-n-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: Error on the durations of real cortical units against the number of spikes averaged, after harmonisation, without denoising. Band: 95 % confidence interval over mice.
+Figure&nbsp;7: Error on the durations of real cortical units against the number of spikes averaged, after harmonisation, without denoising. Band: 95 % confidence interval over mice.
 </figcaption>
 </figure>
 </div>
@@ -364,152 +350,51 @@ Figure&nbsp;8: Error on the durations of real cortical units against the number 
 </section>
 <section id="it-works-on-average-waveforms" class="level2">
 <h2 class="anchored" data-anchor-id="it-works-on-average-waveforms">It works on average waveforms</h2>
-<p>We now measure the same features on the average waveform of each sorted unit, across the whole brain. “Average” means the median of up to 256 spikes, as stored by the IBL extraction. Mean and median give nearly the same widths. Flip any pair of tabs: all of them switch together, and the axes do not move.</p>
-<section id="durations" class="level3">
-<h3 class="anchored" data-anchor-id="durations">Durations</h3>
-<p>See <a href="#fig-average-durations-before" class="quarto-xref">Figure&nbsp;9</a> and <a href="#fig-average-durations-after" class="quarto-xref">Figure&nbsp;10</a>.</p>
+<p>We now measure the same features on the average waveform of each sorted unit, across the whole brain (<a href="#fig-average-before" class="quarto-xref">Figure&nbsp;8</a>, <a href="#fig-average-after" class="quarto-xref">Figure&nbsp;9</a>). “Average” means the median of up to 256 spikes, as stored by the IBL extraction. Mean and median give nearly the same widths.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">After</a></li></ul>
 <div class="tab-content" data-group="state">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
-<div id="fig-average-durations-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
+<div id="fig-average-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-durations-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_durations_before.png" class="lightbox" data-gallery="average" title="Figure&nbsp;9: Durations of average waveforms, by brain region."><img src="figures/average_durations_before.png" class="img-fluid figure-img"></a>
+<div aria-describedby="fig-average-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/average_before.png" class="lightbox" data-gallery="average" title="Figure&nbsp;8: The ten features measured on average waveforms, before harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum."><img src="figures/average_before.png" class="img-fluid figure-img"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-durations-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9: Durations of average waveforms, by brain region.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The ten features measured on average waveforms, before harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.
 </figcaption>
 </figure>
 </div>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
-<div id="fig-average-durations-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
+<div id="fig-average-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-durations-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_durations_after.png" class="lightbox" data-gallery="average" title="Figure&nbsp;10: Durations of average waveforms, by brain region."><img src="figures/average_durations_after.png" class="img-fluid figure-img"></a>
+<div aria-describedby="fig-average-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/average_after.png" class="lightbox" data-gallery="average" title="Figure&nbsp;9: The ten features measured on average waveforms, after harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum."><img src="figures/average_after.png" class="img-fluid figure-img"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-durations-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10: Durations of average waveforms, by brain region.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: The ten features measured on average waveforms, after harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
 </div>
-</section>
-<section id="shape" class="level3">
-<h3 class="anchored" data-anchor-id="shape">Shape</h3>
-<p>See <a href="#fig-average-shape-before" class="quarto-xref">Figure&nbsp;11</a> and <a href="#fig-average-shape-after" class="quarto-xref">Figure&nbsp;12</a>.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">After</a></li></ul>
-<div class="tab-content" data-group="state">
-<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
-<div id="fig-average-shape-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-shape-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_shape_before.png" class="lightbox" data-gallery="average" title="Figure&nbsp;11: Peak-to-trough ratio, and amplitude of the small bump before the spike (tip)."><img src="figures/average_shape_before.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-shape-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11: Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).
-</figcaption>
-</figure>
-</div>
-</div>
-<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div id="fig-average-shape-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-shape-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_shape_after.png" class="lightbox" data-gallery="average" title="Figure&nbsp;12: Peak-to-trough ratio, and amplitude of the small bump before the spike (tip)."><img src="figures/average_shape_after.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-shape-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;12: Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section id="slopes" class="level3">
-<h3 class="anchored" data-anchor-id="slopes">Slopes</h3>
-<p>See <a href="#fig-average-slopes-before" class="quarto-xref">Figure&nbsp;13</a> and <a href="#fig-average-slopes-after" class="quarto-xref">Figure&nbsp;14</a>.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">After</a></li></ul>
-<div class="tab-content" data-group="state">
-<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
-<div id="fig-average-slopes-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-slopes-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_slopes_before.png" class="lightbox" data-gallery="average" title="Figure&nbsp;13: Slopes of the spike going down and coming back up."><img src="figures/average_slopes_before.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-slopes-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;13: Slopes of the spike going down and coming back up.
-</figcaption>
-</figure>
-</div>
-</div>
-<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
-<div id="fig-average-slopes-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-slopes-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_slopes_after.png" class="lightbox" data-gallery="average" title="Figure&nbsp;14: Slopes of the spike going down and coming back up."><img src="figures/average_slopes_after.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-slopes-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;14: Slopes of the spike going down and coming back up.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section id="amplitude-and-recovery" class="level3">
-<h3 class="anchored" data-anchor-id="amplitude-and-recovery">Amplitude and recovery</h3>
-<p>See <a href="#fig-average-others-before" class="quarto-xref">Figure&nbsp;15</a> and <a href="#fig-average-others-after" class="quarto-xref">Figure&nbsp;16</a>.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">After</a></li></ul>
-<div class="tab-content" data-group="state">
-<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
-<div id="fig-average-others-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-others-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_others_before.png" class="lightbox" data-gallery="average" title="Figure&nbsp;15: Spike amplitude and recovery slope. These differed little to begin with."><img src="figures/average_others_before.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-others-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;15: Spike amplitude and recovery slope. These differed little to begin with.
-</figcaption>
-</figure>
-</div>
-</div>
-<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div id="fig-average-others-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="average">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-average-others-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/average_others_after.png" class="lightbox" data-gallery="average" title="Figure&nbsp;16: Spike amplitude and recovery slope. These differed little to begin with."><img src="figures/average_others_after.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-average-others-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;16: Spike amplitude and recovery slope. These differed little to begin with.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</div>
-</section>
 <section id="what-still-differs" class="level3">
 <h3 class="anchored" data-anchor-id="what-still-differs">What still differs</h3>
 <ul>
-<li><strong>Peak-to-trough ratio, in cortex and thalamus.</strong> Most of the gap closes, but the rebound after the spike stays slightly smaller on NP2. In cortex this mainly affects broad spikes (<a href="#fig-cortex-narrow-broad" class="quarto-xref">Figure&nbsp;17</a>). Neither noise nor a wrong filter frequency explains it; the cause is open.</li>
+<li><strong>Peak-to-trough ratio, in cortex and thalamus.</strong> Most of the gap closes, but the rebound after the spike stays slightly smaller on NP2. In cortex this mainly affects broad spikes (<a href="#fig-cortex-narrow-broad" class="quarto-xref">Figure&nbsp;10</a>). Neither noise nor a wrong filter frequency explains it; the cause is open.</li>
 <li><strong>Spike width in the striatum (CNU).</strong> Its units split almost evenly between narrow and broad spikes, so a small change in the mix moves the median a lot. In the caudoputamen, where most NP2 units are, narrow and broad units each match.</li>
+<li><strong>Spatial spread, everywhere but in cortex.</strong> It is 3 to 6 µm smaller on NP2 (on single spikes, also in cortex). The filters cannot fix it, and the site spacing explains only about 1 µm (<a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html#sec-agreement">appendix</a>).</li>
+<li><strong>Slowness, in cortex only.</strong> Spikes read slower on NP2. We have not looked into it.</li>
 </ul>
 <div id="fig-cortex-narrow-broad" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cortex-narrow-broad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/fig7_cortex_narrow_broad.png" class="lightbox" data-gallery="quarto-lightbox-gallery-17" title="Figure&nbsp;17: Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units."><img src="figures/fig7_cortex_narrow_broad.png" class="img-fluid figure-img"></a>
+<a href="figures/fig7_cortex_narrow_broad.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units."><img src="figures/fig7_cortex_narrow_broad.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cortex-narrow-broad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;17: Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.
+Figure&nbsp;10: Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.
 </figcaption>
 </figure>
 </div>
@@ -517,25 +402,25 @@ Figure&nbsp;17: Average waveforms of cortical units after harmonisation, split a
 </section>
 <section id="how-harmonisation-works" class="level2">
 <h2 class="anchored" data-anchor-id="how-harmonisation-works">How harmonisation works</h2>
-<p>NP1 has a built-in filter that removes slow signals and also shifts them in time. NP2 does not. We cannot safely undo the NP1 filter, so we bring both probes to a common response. NP1 data is filtered once more, backwards in time, which cancels the shift. NP2 data is filtered forwards and backwards (<a href="#fig-filters" class="quarto-xref">Figure&nbsp;18</a>).</p>
+<p>NP1 has a built-in filter that removes slow signals and also shifts them in time. NP2 does not. We cannot safely undo the NP1 filter, so we bring both probes to a common response. NP1 data is filtered once more, backwards in time, which cancels the shift. NP2 data is filtered forwards and backwards (<a href="#fig-filters" class="quarto-xref">Figure&nbsp;11</a>).</p>
 <div id="fig-filters" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-filters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/fig5_filters.png" class="lightbox" data-gallery="quarto-lightbox-gallery-18" title="Figure&nbsp;18: Filter of each probe, and the common response after harmonisation."><img src="figures/fig5_filters.png" class="img-fluid figure-img"></a>
+<a href="figures/fig5_filters.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;11: Filter of each probe, and the common response after harmonisation."><img src="figures/fig5_filters.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-filters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;18: Filter of each probe, and the common response after harmonisation.
+Figure&nbsp;11: Filter of each probe, and the common response after harmonisation.
 </figcaption>
 </figure>
 </div>
-<p><strong>There is no need to go back to the raw recordings.</strong> Filtering the stored average waveforms gives nearly the same result as filtering the raw signal and extracting the spikes again (<a href="#fig-stored-waveforms" class="quarto-xref">Figure&nbsp;19</a>).</p>
+<p><strong>There is no need to go back to the raw recordings.</strong> Filtering the stored average waveforms gives nearly the same result as filtering the raw signal and extracting the spikes again (<a href="#fig-stored-waveforms" class="quarto-xref">Figure&nbsp;12</a>).</p>
 <div id="fig-stored-waveforms" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-stored-waveforms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/fig6_stored_waveforms.png" class="lightbox" data-gallery="quarto-lightbox-gallery-19" title="Figure&nbsp;19: A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised)."><img src="figures/fig6_stored_waveforms.png" class="img-fluid figure-img"></a>
+<a href="figures/fig6_stored_waveforms.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;12: A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised)."><img src="figures/fig6_stored_waveforms.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stored-waveforms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;19: A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised).
+Figure&nbsp;12: A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised).
 </figcaption>
 </figure>
 </div>
@@ -546,30 +431,30 @@ Figure&nbsp;19: A typical NP1 and NP2 example. The coloured dashes (stored avera
 <li><strong>To compare NP1 and NP2 spike shapes, use harmonised average waveforms.</strong> The numbers are in the <a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html#sec-units">appendix</a>.</li>
 <li><strong>Do not compare single-spike durations across probes</strong>, even harmonised. With harmonised single-spike features, region decoders lose some accuracy on NP2, mostly because of the two durations.</li>
 <li><strong>Next: find which step to fix</strong>, by repeating the known-spike test below with matched noise, then with a fixed site, then without removal of duplicate events.</li>
-<li><strong>Not covered here:</strong> features that depend on the electrode layout, such as spatial spread. The filters cannot fix those.</li>
+<li><strong>Do not compare spatial spread across probes</strong>, on single spikes or on averages.</li>
 </ul>
 </section>
 <section id="sec-known-spikes" class="level2">
 <h2 class="anchored" data-anchor-id="sec-known-spikes">Where single spikes go wrong</h2>
-<p><strong>Both probes distort the width in the same way.</strong> Narrow spikes read too wide and wide spikes too narrow (<a href="#fig-single-spike-deviation" class="quarto-xref">Figure&nbsp;20</a>).</p>
+<p><strong>Both probes distort the width in the same way.</strong> Narrow spikes read too wide and wide spikes too narrow (<a href="#fig-single-spike-deviation" class="quarto-xref">Figure&nbsp;13</a>).</p>
 <div id="fig-single-spike-deviation" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-single-spike-deviation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/fig9_single_spike_deviation.png" class="lightbox" data-gallery="quarto-lightbox-gallery-20" title="Figure&nbsp;20: Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median."><img src="figures/fig9_single_spike_deviation.png" class="img-fluid figure-img"></a>
+<a href="figures/fig9_single_spike_deviation.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="Figure&nbsp;13: Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median."><img src="figures/fig9_single_spike_deviation.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-single-spike-deviation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;20: Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median.
+Figure&nbsp;13: Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median.
 </figcaption>
 </figure>
 </div>
-<p><strong>The processing adds a gap between probes.</strong> We added the same simulated spikes, at the same places and times, to NP1 and NP2 recordings made together in one mouse. Without noise the widths match. After detection and denoising, NP2 reads 21 µs narrower (<a href="#fig-known-spikes" class="quarto-xref">Figure&nbsp;21</a>), close to the 23 µs seen in the atlas. The gap is 39 µs at the depth where NP2 is noisier, and absent where the noise is similar (<a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html#sec-deviation">numbers</a>).</p>
+<p><strong>The processing adds a gap between probes.</strong> We added the same simulated spikes, at the same places and times, to NP1 and NP2 recordings made together in one mouse. Without noise the widths match. After detection and denoising, NP2 reads 21 µs narrower (<a href="#fig-known-spikes" class="quarto-xref">Figure&nbsp;14</a>), close to the 23 µs seen in the atlas. The gap is 39 µs at the depth where NP2 is noisier, and absent where the noise is similar (<a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html#sec-deviation">numbers</a>).</p>
 <div id="fig-known-spikes" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-known-spikes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="figures/fig11_known_spikes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-21" title="Figure&nbsp;21: Known spikes added to NP1 and NP2 recordings of the same mouse. A: share detected, by amplitude. B: mean width at each stage, for the spikes found on both probes; bars: 95 % confidence interval over time windows."><img src="figures/fig11_known_spikes.png" class="img-fluid figure-img"></a>
+<a href="figures/fig11_known_spikes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Figure&nbsp;14: Known spikes added to NP1 and NP2 recordings of the same mouse. A: share detected, by amplitude. B: mean width at each stage, for the spikes found on both probes; bars: 95 % confidence interval over time windows."><img src="figures/fig11_known_spikes.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-known-spikes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;21: Known spikes added to NP1 and NP2 recordings of the same mouse. A: share detected, by amplitude. B: mean width at each stage, for the spikes found on both probes; bars: 95 % confidence interval over time windows.
+Figure&nbsp;14: Known spikes added to NP1 and NP2 recordings of the same mouse. A: share detected, by amplitude. B: mean width at each stage, for the spikes found on both probes; bars: 95 % confidence interval over time windows.
 </figcaption>
 </figure>
 </div>
@@ -1044,7 +929,7 @@ Figure&nbsp;21: Known spikes added to NP1 and NP2 recordings of the same mouse. 
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**It is needed.** Without it, the same cell can look much broader on NP2 than on NP1.</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**It does not rescue single spikes.** Detection and denoising distort their widths, and not equally on the two probes.</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**It works on average waveforms.** NP1 and NP2 units then match in almost every feature and region.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**It works on average waveforms.** The shape of NP1 and NP2 units then matches in almost every feature and region.</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>Numbers, confidence intervals and methods are in the <span class="co">[</span><span class="ot">appendix</span><span class="co">](appendix.qmd)</span>.</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
@@ -1074,18 +959,18 @@ Figure&nbsp;21: Known spikes added to NP1 and NP2 recordings of the same mouse. 
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## It does not work on single spikes</span></span>
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>The channel features of the atlas are measured on single spikes, then summarised per channel. Flip between the tabs:</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>harmonisation moves the violins, but the two probes still disagree. Spike width even gets worse, with NP2 now narrower in</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>every region (@fig-single-durations-before, @fig-single-durations-after).</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>harmonisation moves the violins, but the two probes still disagree (@fig-single-before, @fig-single-after). Spike width even gets worse, with NP2</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>now narrower in every region.</span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="al">![Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_durations_before.png)</span>{#fig-single-durations-before group="single"}</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="al">![The ten features measured on single spikes, before harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_before.png)</span>{#fig-single-before group="single"}</span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="al">![Durations measured on single spikes, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_durations_after.png)</span>{#fig-single-durations-after group="single"}</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="al">![The ten features measured on single spikes, after harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/single_after.png)</span>{#fig-single-after group="single"}</span>
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>:::</span>
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
@@ -1093,140 +978,87 @@ Figure&nbsp;21: Known spikes added to NP1 and NP2 recordings of the same mouse. 
 <span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Noise scatters the width.** The bump that follows a spike is shallow, so in a raw single spike its highest point is often just</span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>   noise (@fig-noise-illustration).</span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The denoising network shortens wide spikes**, by about 200 µs, even when there is no noise at all (@fig-stack-order).</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The denoising network shortens wide spikes**, by about 200 µs, even when there is no noise at all (<span class="co">[</span><span class="ot">appendix</span><span class="co">](appendix.qmd#sec-stack)</span>).</span>
 <span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**A channel mixes several neurons.** The network alone keeps about 60 % of the true differences in width; atlas channels keep about 17 %.</span>
 <span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="al">![One simulated neuron with real NP1 noise added, after harmonisation, without denoising. Top: example waveforms (blue) and the noise-free spike (black). Bottom: the width measured on 1,000 of them.](figures/fig3_noise_illustration.png)</span>{#fig-noise-illustration}</span>
 <span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="al">![How much of the true width is kept (A: slope of measured on true width), and the error on wide and narrow spikes (C, D), against the number of spikes averaged. B: effect of mixing neurons in a channel. Simulated spikes, perfectly aligned.](figures/fig8_stack_order.png)</span>{#fig-stack-order}</span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>**Why do NP1 and NP2 still differ?** In the one mouse we could test, mostly because of our processing: identical spikes added to both</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>probes come out narrower on NP2, where the background noise is higher (<span class="co">[</span><span class="ot">last section</span><span class="co">](#sec-known-spikes)</span>).</span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>::: {.callout-note collapse="true"}</span>
-<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="fu">## Raw single spikes of real cortical units</span></span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>Without the network, single spikes bias the width more on NP2 than on NP1, and towards wider spikes. The bias is gone after averaging</span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>a few tens of spikes (@fig-n-scaling).</span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="al">![Error on the durations of real cortical units against the number of spikes averaged, after harmonisation, without denoising. Band: 95 % confidence interval over mice.](figures/fig4_n_scaling.png)</span>{#fig-n-scaling}</span>
-<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>**Why do NP1 and NP2 still differ?** In the one mouse we could test, mostly because of our processing: identical spikes added to both</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>probes come out narrower on NP2, where the background noise is higher (<span class="co">[</span><span class="ot">last section</span><span class="co">](#sec-known-spikes)</span>).</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>::: {.callout-note collapse="true"}</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## Raw single spikes of real cortical units</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>Without the network, single spikes bias the width more on NP2 than on NP1, and towards wider spikes. The bias is gone after averaging</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>a few tens of spikes (@fig-n-scaling).</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="al">![Error on the durations of real cortical units against the number of spikes averaged, after harmonisation, without denoising. Band: 95 % confidence interval over mice.](figures/fig4_n_scaling.png)</span>{#fig-n-scaling}</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## It works on average waveforms</span></span>
 <span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a><span class="fu">## It works on average waveforms</span></span>
-<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>We now measure the same features on the average waveform of each sorted unit, across the whole brain. "Average" means the median of up to</span>
-<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>256 spikes, as stored by the IBL extraction. Mean and median give nearly the same widths.</span>
-<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>Flip any pair of tabs: all of them switch together, and the axes do not move.</span>
-<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="fu">### Durations</span></span>
-<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>See @fig-average-durations-before and @fig-average-durations-after.</span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
-<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="al">![Durations of average waveforms, by brain region.](figures/average_durations_before.png)</span>{#fig-average-durations-before group="average"}</span>
-<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
-<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="al">![Durations of average waveforms, by brain region.](figures/average_durations_after.png)</span>{#fig-average-durations-after group="average"}</span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="fu">### Shape</span></span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>See @fig-average-shape-before and @fig-average-shape-after.</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>We now measure the same features on the average waveform of each sorted unit, across the whole brain (@fig-average-before, @fig-average-after).</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>"Average" means the median of up to 256 spikes, as stored by the IBL extraction. Mean and median give nearly the same widths.</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="al">![The ten features measured on average waveforms, before harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/average_before.png)</span>{#fig-average-before group="average"}</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="al">![The ten features measured on average waveforms, after harmonisation, by brain region. Black lines are medians. Numbers are the NP2 minus NP1 difference, in NP1 standard deviations; bold from 0.3. CTX: isocortex, HPF: hippocampus, CNU: striatum and pallidum, TH: thalamus, HY: hypothalamus, MB: midbrain, HB: hindbrain, CB: cerebellum.](figures/average_after.png)</span>{#fig-average-after group="average"}</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="fu">### What still differs</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Peak-to-trough ratio, in cortex and thalamus.** Most of the gap closes, but the rebound after the spike stays slightly</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>  smaller on NP2. In cortex this mainly affects broad spikes (@fig-cortex-narrow-broad). Neither noise nor a wrong filter frequency</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>  explains it; the cause is open.</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spike width in the striatum (CNU).** Its units split almost evenly between narrow and broad spikes, so a small</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>  change in the mix moves the median a lot. In the caudoputamen, where most NP2 units are, narrow and broad units each match.</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spatial spread, everywhere but in cortex.** It is 3 to 6 µm smaller on NP2 (on single spikes, also in cortex). The filters cannot fix it, and</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>  the site spacing explains only about 1 µm (<span class="co">[</span><span class="ot">appendix</span><span class="co">](appendix.qmd#sec-agreement)</span>).</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Slowness, in cortex only.** Spikes read slower on NP2. We have not looked into it.</span>
 <span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="al">![Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.](figures/fig7_cortex_narrow_broad.png)</span>{#fig-cortex-narrow-broad}</span>
 <span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="fu">## How harmonisation works</span></span>
 <span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="al">![Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).](figures/average_shape_before.png)</span>{#fig-average-shape-before group="average"}</span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>NP1 has a built-in filter that removes slow signals and also shifts them in time. NP2 does not. We</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>cannot safely undo the NP1 filter, so we bring both probes to a common response. NP1 data is filtered</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>once more, backwards in time, which cancels the shift. NP2 data is filtered forwards and backwards (@fig-filters).</span>
 <span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="al">![Peak-to-trough ratio, and amplitude of the small bump before the spike (tip).](figures/average_shape_after.png)</span>{#fig-average-shape-after group="average"}</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="al">![Filter of each probe, and the common response after harmonisation.](figures/fig5_filters.png)</span>{#fig-filters}</span>
 <span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="fu">### Slopes</span></span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>See @fig-average-slopes-before and @fig-average-slopes-after.</span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
-<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
-<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="al">![Slopes of the spike going down and coming back up.](figures/average_slopes_before.png)</span>{#fig-average-slopes-before group="average"}</span>
-<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="al">![Slopes of the spike going down and coming back up.](figures/average_slopes_after.png)</span>{#fig-average-slopes-after group="average"}</span>
-<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="fu">### Amplitude and recovery</span></span>
-<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a>See @fig-average-others-before and @fig-average-others-after.</span>
-<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
-<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>**There is no need to go back to the raw recordings.** Filtering the stored average waveforms gives nearly the same result</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>as filtering the raw signal and extracting the spikes again (@fig-stored-waveforms).</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="al">![A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised).](figures/fig6_stored_waveforms.png)</span>{#fig-stored-waveforms}</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="fu">## What to do next</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**To compare NP1 and NP2 spike shapes, use harmonised average waveforms.** The</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>  numbers are in the <span class="co">[</span><span class="ot">appendix</span><span class="co">](appendix.qmd#sec-units)</span>.</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Do not compare single-spike durations across probes**, even harmonised. With harmonised single-spike</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>  features, region decoders lose some accuracy on NP2, mostly because of the two durations.</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Next: find which step to fix**, by repeating the known-spike test below with matched noise, then with a fixed site, then without</span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>  removal of duplicate events.</span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Do not compare spatial spread across probes**, on single spikes or on averages.</span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="fu">## Where single spikes go wrong {#sec-known-spikes}</span></span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>**Both probes distort the width in the same way.** Narrow spikes read too wide and wide spikes too narrow (@fig-single-spike-deviation).</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a><span class="al">![Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median.](figures/fig9_single_spike_deviation.png)</span>{#fig-single-spike-deviation}</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>**The processing adds a gap between probes.** We added the same simulated spikes, at the same places and times, to NP1 and NP2 recordings made</span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>together in one mouse. Without noise the widths match. After detection and denoising, NP2 reads 21 µs narrower (@fig-known-spikes), close to the</span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a>23 µs seen in the atlas. The gap is 39 µs at the depth where NP2 is noisier, and absent where the noise is similar</span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a>(<span class="co">[</span><span class="ot">numbers</span><span class="co">](appendix.qmd#sec-deviation)</span>).</span>
 <span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a><span class="al">![Spike amplitude and recovery slope. These differed little to begin with.](figures/average_others_before.png)</span>{#fig-average-others-before group="average"}</span>
-<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
-<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a><span class="al">![Spike amplitude and recovery slope. These differed little to begin with.](figures/average_others_after.png)</span>{#fig-average-others-after group="average"}</span>
-<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="fu">### What still differs</span></span>
-<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Peak-to-trough ratio, in cortex and thalamus.** Most of the gap closes, but the rebound after the spike stays slightly</span>
-<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a>  smaller on NP2. In cortex this mainly affects broad spikes (@fig-cortex-narrow-broad). Neither noise nor a wrong filter frequency</span>
-<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a>  explains it; the cause is open.</span>
-<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spike width in the striatum (CNU).** Its units split almost evenly between narrow and broad spikes, so a small</span>
-<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a>  change in the mix moves the median a lot. In the caudoputamen, where most NP2 units are, narrow and broad units each match.</span>
-<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="al">![Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.](figures/fig7_cortex_narrow_broad.png)</span>{#fig-cortex-narrow-broad}</span>
-<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="fu">## How harmonisation works</span></span>
-<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a>NP1 has a built-in filter that removes slow signals and also shifts them in time. NP2 does not. We</span>
-<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a>cannot safely undo the NP1 filter, so we bring both probes to a common response. NP1 data is filtered</span>
-<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a>once more, backwards in time, which cancels the shift. NP2 data is filtered forwards and backwards (@fig-filters).</span>
-<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="al">![Filter of each probe, and the common response after harmonisation.](figures/fig5_filters.png)</span>{#fig-filters}</span>
-<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a>**There is no need to go back to the raw recordings.** Filtering the stored average waveforms gives nearly the same result</span>
-<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a>as filtering the raw signal and extracting the spikes again (@fig-stored-waveforms).</span>
-<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="al">![A typical NP1 and NP2 example. The coloured dashes (stored average, harmonised) lie on the black line (raw recording, harmonised).](figures/fig6_stored_waveforms.png)</span>{#fig-stored-waveforms}</span>
-<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a><span class="fu">## What to do next</span></span>
-<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**To compare NP1 and NP2 spike shapes, use harmonised average waveforms.** The</span>
-<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a>  numbers are in the <span class="co">[</span><span class="ot">appendix</span><span class="co">](appendix.qmd#sec-units)</span>.</span>
-<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Do not compare single-spike durations across probes**, even harmonised. With harmonised single-spike</span>
-<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a>  features, region decoders lose some accuracy on NP2, mostly because of the two durations.</span>
-<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Next: find which step to fix**, by repeating the known-spike test below with matched noise, then with a fixed site, then without</span>
-<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a>  removal of duplicate events.</span>
-<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Not covered here:** features that depend on the electrode layout, such as spatial spread. The filters</span>
-<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a>  cannot fix those.</span>
-<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a><span class="fu">## Where single spikes go wrong {#sec-known-spikes}</span></span>
-<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a>**Both probes distort the width in the same way.** Narrow spikes read too wide and wide spikes too narrow (@fig-single-spike-deviation).</span>
-<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a><span class="al">![Deviation of single-spike features from the unit average, against the unit average, after AP filter harmonisation. One point per channel, coloured by brain region. Left: NP1, right: NP2. Top: spike width, bottom: peak-to-trough ratio. Black: median.](figures/fig9_single_spike_deviation.png)</span>{#fig-single-spike-deviation}</span>
-<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a>**The processing adds a gap between probes.** We added the same simulated spikes, at the same places and times, to NP1 and NP2 recordings made</span>
-<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a>together in one mouse. Without noise the widths match. After detection and denoising, NP2 reads 21 µs narrower (@fig-known-spikes), close to the</span>
-<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a>23 µs seen in the atlas. The gap is 39 µs at the depth where NP2 is noisier, and absent where the noise is similar</span>
-<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a>(<span class="co">[</span><span class="ot">numbers</span><span class="co">](appendix.qmd#sec-deviation)</span>).</span>
-<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a><span class="al">![Known spikes added to NP1 and NP2 recordings of the same mouse. A: share detected, by amplitude. B: mean width at each stage, for the spikes found on both probes; bars: 95 % confidence interval over time windows.](figures/fig11_known_spikes.png)</span>{#fig-known-spikes}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a><span class="al">![Known spikes added to NP1 and NP2 recordings of the same mouse. A: share detected, by amplitude. B: mean width at each stage, for the spikes found on both probes; bars: 95 % confidence interval over time windows.](figures/fig11_known_spikes.png)</span>{#fig-known-spikes}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
