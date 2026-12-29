@@ -1,0 +1,207 @@
+---
+title: "Spatial spread and slowness: from probe sites to a single column"
+description: "The spatial spread depends on the probe: sites are missing at shank ends, and NP2 has two columns instead of four. Mirroring fixes the first. Computing it on a single column of sites common to all probes fixes both, and makes the slowness more reliable."
+date: "2026-12-28"
+author: "Olivier Winter"
+categories: [waveforms, Neuropixels, NP1, NP2, features, decision, ibl-neuropixel]
+---
+
+## Decision (proposed)
+
+**Compute the features that use several sites (spatial spread, slowness) on a single column common to all probes.** Keep the probe sites for the
+features of one waveform (widths, slopes, amplitudes).
+
+| Spatial spread, NP2 minus NP1 (µm) | Current | Mirroring | Single column |
+|:--|--:|--:|--:|
+| Same real spikes, both layouts (Neuropixels Ultra) | −1.7 | −1.8 | **−0.1** |
+| Atlas, mean of the regions outside cortex | −4.2 | −2.7 | **−1.8** |
+| Atlas, variance explained by the region, NP1 / NP2 | 11 % / 7 % | 11 % / 8 % | **15 % / 9 %** |
+
+: Gap between probes at each step. {#tbl-summary}
+
+This follows the [harmonisation of the NP1 and NP2 waveforms](../2026-12-np1-np2-harmonisation/index.qmd), which left the spatial spread different between probes.
+
+| Pull request | What it does |
+|:--|:--|
+| [ibl-neuropixel#114](https://github.com/int-brain-lab/ibl-neuropixel/pull/114) | Step 1: `compute_spatial_spread(..., mirror=True)` mirrors the missing side at the shank ends. Off by default. |
+| [ibl-neuropixel#116](https://github.com/int-brain-lab/ibl-neuropixel/pull/116) | Step 3: `single_column` projects the waveforms onto a column common to NP1 and NP2. |
+| [ibl-neuropixel#115](https://github.com/int-brain-lab/ibl-neuropixel/pull/115) | Continuous integration runs pytest, so that the tests of the two others are executed. |
+| [ibl-neuropixel#89](https://github.com/int-brain-lab/ibl-neuropixel/pull/89) | Earlier fix of the whitening bug found on the way, see [below](#sec-units). |
+| [ibl-neuropixel#94](https://github.com/int-brain-lab/ibl-neuropixel/pull/94), [#111](https://github.com/int-brain-lab/ibl-neuropixel/pull/111) | Earlier work used here: slowness, and harmonisation of the filters. |
+
+: Code changes. {#tbl-prs}
+
+::: {.panel-tabset group="state"}
+
+### Before
+
+![All units of each dataset, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions.](figures/pooled_before.png){#fig-pooled-before group="pooled"}
+
+### After
+
+![All units of each dataset, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions.](figures/pooled_after.png){#fig-pooled-after group="pooled"}
+
+:::
+
+## Take-aways
+
+1. **Mirroring helps, but does not explain everything.** It corrects the shank ends, about a third of the gap outside cortex.
+2. **The column layout matters, not the site density.** NP2 has two columns of sites, NP1 has four.
+3. **Our synthetic data did not reveal this; Neuropixels Ultra did.** Our first simulation gave no gap, and we wrongly ruled the layout out. The
+   neurons were all in front of the sites. Placed all around the shank they show part of the effect (−1.1 µm), but only after we knew where to
+   look. They are also wider than real units (57 against 43 µm). Real dense recordings come first for this kind of question.
+4. **The single column removes the layout effect,** and makes the slowness of single neurons agree between layouts.
+5. **Cortex is a separate question,** for both features. We leave it for later.
+
+## Step 1: shank ends
+
+The spatial spread is the mean distance of the sites to the peak site, weighted by their peak amplitude, within 150 µm. Near the end of a shank, sites
+are missing on one side and it reads up to 10 µm too low. This affects about a third of NP2 units and 4 % of NP1 units. With mirroring, a site counts
+twice when its mirror image about the peak site falls beyond the last site.
+
+![Simulated neurons near the end of a shank, against the same neurons on a shank without ends: median and middle half.](figures/simulated_error.png){#fig-simulated}
+
+The error disappears on average (@fig-simulated); single neurons near an end keep a typical error of 5 µm instead of 10 µm. In the atlas, the gap
+goes from −4.2 to −2.7 µm on average outside cortex.
+
+## Step 2: column layout
+
+Neuropixels Ultra records real spikes on a 6 µm grid, so the same spike can be read at the site positions of NP1 and of NP2 (1,614 units, 4 mice).
+
+| Same real spikes, with mirroring | Change in spread (µm) |
+|:--|--:|
+| NP2 layout minus NP1 layout | −1.8 [−2.0, −1.6] |
+| Columns only (2 instead of 4, same rows) | −1.7 [−1.9, −1.5] |
+| Density only (rows every 15 instead of 20 µm) | −0.1 to +0.2 |
+
+: Effect of the site layout, 95 % interval over units. The four mice agree (−1.7 to −2.1 µm). {#tbl-ultra}
+
+## Step 3: single column, then mirroring
+
+This is the first step of the [geometry-invariant curvelets](../2026-12-np1-np2-pipeline-invariance/index.qmd): average the two sites of each row, then
+resample in depth on a common 20 µm grid. We keep depth wavenumbers below 12.5 cycles/mm, the band both probes share.
+
+**Mirroring comes after.** The column has the same grid on every probe, so its peak and its missing side are defined in the same way. Both steps are
+needed: without mirroring, the column alone leaves a gap of −2.5 µm on synthetic neurons, against −0.3 µm with it. (The resampling also mirrors
+the rows at the ends, only to keep its filter from being cut; this does not add the missing side.)
+
+![The same Neuropixels Ultra spikes read at the NP1 and NP2 layouts, one point per neuron. Left: probe sites with mirroring. Right: single column with mirroring.](figures/column_ultra.png){#fig-column-ultra}
+
+| NP2 minus NP1, same neurons | Before | After |
+|:--|--:|--:|
+| Spread, synthetic (µm) | −3.6 [−3.7, −3.4] | −0.3 [−0.5, −0.2] |
+| Spread, Ultra (µm) | −1.7 [−1.8, −1.5] | −0.1 [−0.2, +0.0] |
+| Slowness, synthetic: correlation between layouts | 0.27 | 0.61 |
+| Slowness, Ultra: correlation between layouts | 0.46 | 0.87 |
+
+: Synthetic neurons (3,200) are all around the shank, ends included. Before: probe sites, no mirroring. After: single column, then mirroring. The mean slowness has no gap in either. {#tbl-column}
+
+## Synthetic neurons
+
+::: {.panel-tabset group="state"}
+
+### Before
+
+![3,200 synthetic neurons, the same ones on both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.](figures/synthetic_before.png){#fig-synthetic-before group="synthetic"}
+
+### After
+
+![3,200 synthetic neurons, the same ones on both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.](figures/synthetic_after.png){#fig-synthetic-after group="synthetic"}
+
+:::
+
+## Neuropixels Ultra
+
+::: {.panel-tabset group="state"}
+
+### Before
+
+![1,536 real units, the same spikes read at both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.](figures/ultra_before.png){#fig-ultra-before group="ultra"}
+
+### After
+
+![1,536 real units, the same spikes read at both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.](figures/ultra_after.png){#fig-ultra-after group="ultra"}
+
+:::
+
+Small groups are noisy: CTXsp has 31 units and MB 43.
+
+## Atlas
+
+::: {.panel-tabset group="state"}
+
+### Before
+
+![88,859 good units on NP1 and 22,470 on NP2, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.](figures/atlas_before.png){#fig-atlas-before group="atlas"}
+
+### After
+
+![88,859 good units on NP1 and 22,470 on NP2, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.](figures/atlas_after.png){#fig-atlas-after group="atlas"}
+
+:::
+
+- **Spread:** outside cortex the mean gap goes from −4.2 to −1.8 µm [−2.6, −1.4]. Thalamus and hippocampus are compatible with no gap.
+- **Slowness:** there was no mean gap outside cortex, and there is none now.
+- The values change scale: the median spread goes from 43 to 36 µm on NP1. The two versions must not be mixed.
+
+## Which NP2 units are used {#sec-units}
+
+The W52 release has 55,103 good NP2 units. Our first version used only 16,748 of them, from insertions with aligned histology, while NP1 also
+included traced ones. Both probes now follow the same rule.
+
+| Good NP2 units of W52 | Units |
+|:--|--:|
+| All | 55,103 |
+| No histology, so no region | −14,488 |
+| Outside the 8 regions, or under 100 spikes | −3,908 |
+| Recorded on a single line of sites (3 mice), shown apart | −9,075 |
+| Sorted with the whitening bug, see below | −3,681 |
+| Average waveform does not match the spikes | −1,481 |
+| **Used** | **22,470** (36 mice) |
+
+: From the release to this note. {#tbl-units}
+
+- **Whitening bug.** 86 NP2 insertions (5 mice) were sorted with `ibl-neuropixel` 1.10.0 or 1.11.1, where `destripe`
+  ignored its spatial filter settings. The sorter then whitens the data with the wrong matrix and detects noise: 12,200 spikes/s on a shank where the raw
+  signal has about 1,500 threshold crossings/s. Fixed in 1.11.2 and 1.11.3 ([#89](https://github.com/int-brain-lab/ibl-neuropixel/pull/89)). **These insertions must be sorted again.**
+- **Waveform check.** On all others, we keep units whose average is within a factor 2 of their median spike amplitude: 94 % of units on both probes.
+- **Single line of sites.** Shanks of the quad base probes have one site per row. The current formula reads 8.0 µm lower than NP1 outside cortex, the single column
+  2.0 µm lower.
+
+## What remains
+
+- **Hypothalamus, midbrain and hindbrain** still read 2.4 to 3.7 µm lower on NP2, striatum 1.5 µm. Cerebellum has only 4 NP2 mice and a wide interval.
+- **One neuron can still differ between layouts:** by +2.2 µm at one edge of the Ultra grid and −2.2 µm at the other. They cancel only if neurons
+  are detected equally on both sides of the shank.
+- **Cortex:** NP2 reads higher on both features (+1.3 µm and +0.31 s/m), also with the single column. The areas sampled differ between probes, which
+  may explain it.
+- **Single spikes** were not tested on the single column, only average waveforms.
+
+::: {.callout-note collapse="true"}
+## What we ruled out
+
+- **Reach of the waveforms:** both probes reach the same distance (195 µm on NP2, 200 µm on NP1) and the spread uses the first 150 µm. Smaller radii
+  create a gap of their own, and lose the information on the region (from 11 % to 2 % of the variance at 60 µm).
+- **Shorter reference of NP2:** a 0.7 mm reference on 1,200 real NP1 units changes their spread by +0.1 µm.
+- **Distances along the shank only:** the gap on Ultra stays at −1.7 µm. It takes the average of each row, not only the distances.
+:::
+
+::: {.callout-note collapse="true"}
+## Methods
+
+- Code: `ibldsp.waveforms`, pull requests of @tbl-prs. The results here come from a prototype of `single_column`; the library version gives the same gaps
+  on 480 synthetic neurons, within 0.02 µm for the spread. It also normalises the weights, so that a missing site leaves no dip in amplitude.
+
+  ```python
+  arr_column, geometry_column = single_column(arr, channel_geometry)
+  df = find_peak(arr_column)
+  df = compute_spatial_spread(arr_column, df, geometry_column, mirror=True)
+  df = compute_slowness(arr_column, df, geometry_column)
+  ```
+- Atlas units: W52 average waveforms after filter harmonisation, no failed quality criterion, at least 100 spikes, units of @tbl-units. Intervals: resampled mice.
+- Neuropixels Ultra: Ye, Shelton et al. (2025), [Figshare 19493588 v3](https://doi.org/10.6084/m9.figshare.19493588.v3). Units with their peak at least
+  90 µm from the ends of the grid; each value is the mean of 8 vertical positions of the layout. The outer NP1 columns fall 3 µm outside of the
+  outer pixel centres; averaging over the site area gives the same gap (−1.8 µm).
+- Synthetic: exact line-source model of 4 neurons (L5 and CA1 pyramidal, basket, Purkinje), 300 Hz to 10 kHz, noise of 2 % of the peak.
+- The 20 µm column without the lower cut-off gives a similar result (−0.3 µm on Ultra).
+:::

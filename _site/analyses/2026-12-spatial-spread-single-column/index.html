@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Olivier Winter">
+<meta name="dcterms.date" content="2026-12-28">
+<meta name="description" content="The spatial spread depends on the probe: sites are missing at shank ends, and NP2 has two columns instead of four. Mirroring fixes the first. Computing it on a single column of sites common to all probes fixes both, and makes the slowness more reliable.">
+
+<title>Spatial spread and slowness: from probe sites to a single column – Analysis Hub</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-acf12a64177840b8d86f2d4f01b2e9fb.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-997f3bee8414e4416227c4bdeef383f8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Analysis Hub</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Analyses</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/oliche"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#decision-proposed" id="toc-decision-proposed" class="nav-link active" data-scroll-target="#decision-proposed">Decision (proposed)</a></li>
+  <li><a href="#take-aways" id="toc-take-aways" class="nav-link" data-scroll-target="#take-aways">Take-aways</a></li>
+  <li><a href="#step-1-shank-ends" id="toc-step-1-shank-ends" class="nav-link" data-scroll-target="#step-1-shank-ends">Step 1: shank ends</a></li>
+  <li><a href="#step-2-column-layout" id="toc-step-2-column-layout" class="nav-link" data-scroll-target="#step-2-column-layout">Step 2: column layout</a></li>
+  <li><a href="#step-3-single-column-then-mirroring" id="toc-step-3-single-column-then-mirroring" class="nav-link" data-scroll-target="#step-3-single-column-then-mirroring">Step 3: single column, then mirroring</a></li>
+  <li><a href="#synthetic-neurons" id="toc-synthetic-neurons" class="nav-link" data-scroll-target="#synthetic-neurons">Synthetic neurons</a></li>
+  <li><a href="#neuropixels-ultra" id="toc-neuropixels-ultra" class="nav-link" data-scroll-target="#neuropixels-ultra">Neuropixels Ultra</a></li>
+  <li><a href="#atlas" id="toc-atlas" class="nav-link" data-scroll-target="#atlas">Atlas</a></li>
+  <li><a href="#sec-units" id="toc-sec-units" class="nav-link" data-scroll-target="#sec-units">Which NP2 units are used</a></li>
+  <li><a href="#what-remains" id="toc-what-remains" class="nav-link" data-scroll-target="#what-remains">What remains</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Spatial spread and slowness: from probe sites to a single column</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+  <div class="quarto-categories">
+    <div class="quarto-category">waveforms</div>
+    <div class="quarto-category">Neuropixels</div>
+    <div class="quarto-category">NP1</div>
+    <div class="quarto-category">NP2</div>
+    <div class="quarto-category">features</div>
+    <div class="quarto-category">decision</div>
+    <div class="quarto-category">ibl-neuropixel</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    The spatial spread depends on the probe: sites are missing at shank ends, and NP2 has two columns instead of four. Mirroring fixes the first. Computing it on a single column of sites common to all probes fixes both, and makes the slowness more reliable.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Olivier Winter </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 28, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="decision-proposed" class="level2">
+<h2 class="anchored" data-anchor-id="decision-proposed">Decision (proposed)</h2>
+<p><strong>Compute the features that use several sites (spatial spread, slowness) on a single column common to all probes.</strong> Keep the probe sites for the features of one waveform (widths, slopes, amplitudes).</p>
+<div id="tbl-summary" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Gap between probes at each step.
+</figcaption>
+<div aria-describedby="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Spatial spread, NP2 minus NP1 (µm)</th>
+<th style="text-align: right;">Current</th>
+<th style="text-align: right;">Mirroring</th>
+<th style="text-align: right;">Single column</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Same real spikes, both layouts (Neuropixels Ultra)</td>
+<td style="text-align: right;">−1.7</td>
+<td style="text-align: right;">−1.8</td>
+<td style="text-align: right;"><strong>−0.1</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Atlas, mean of the regions outside cortex</td>
+<td style="text-align: right;">−4.2</td>
+<td style="text-align: right;">−2.7</td>
+<td style="text-align: right;"><strong>−1.8</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Atlas, variance explained by the region, NP1 / NP2</td>
+<td style="text-align: right;">11 % / 7 %</td>
+<td style="text-align: right;">11 % / 8 %</td>
+<td style="text-align: right;"><strong>15 % / 9 %</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>This follows the <a href="../../analyses/2026-12-np1-np2-harmonisation/index.html">harmonisation of the NP1 and NP2 waveforms</a>, which left the spatial spread different between probes.</p>
+<div id="tbl-prs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-prs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Code changes.
+</figcaption>
+<div aria-describedby="tbl-prs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pull request</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/114">ibl-neuropixel#114</a></td>
+<td style="text-align: left;">Step 1: <code>compute_spatial_spread(..., mirror=True)</code> mirrors the missing side at the shank ends. Off by default.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/116">ibl-neuropixel#116</a></td>
+<td style="text-align: left;">Step 3: <code>single_column</code> projects the waveforms onto a column common to NP1 and NP2.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/115">ibl-neuropixel#115</a></td>
+<td style="text-align: left;">Continuous integration runs pytest, so that the tests of the two others are executed.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/89">ibl-neuropixel#89</a></td>
+<td style="text-align: left;">Earlier fix of the whitening bug found on the way, see <a href="#sec-units">below</a>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/94">ibl-neuropixel#94</a>, <a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/111">#111</a></td>
+<td style="text-align: left;">Earlier work used here: slowness, and harmonisation of the filters.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">After</a></li></ul>
+<div class="tab-content" data-group="state">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div id="fig-pooled-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="pooled">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pooled-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/pooled_before.png" class="lightbox" data-gallery="pooled" title="Figure&nbsp;1: All units of each dataset, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions."><img src="figures/pooled_before.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pooled-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: All units of each dataset, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions.
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div id="fig-pooled-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="pooled">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pooled-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/pooled_after.png" class="lightbox" data-gallery="pooled" title="Figure&nbsp;2: All units of each dataset, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions."><img src="figures/pooled_after.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pooled-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: All units of each dataset, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="take-aways" class="level2">
+<h2 class="anchored" data-anchor-id="take-aways">Take-aways</h2>
+<ol type="1">
+<li><strong>Mirroring helps, but does not explain everything.</strong> It corrects the shank ends, about a third of the gap outside cortex.</li>
+<li><strong>The column layout matters, not the site density.</strong> NP2 has two columns of sites, NP1 has four.</li>
+<li><strong>Our synthetic data did not reveal this; Neuropixels Ultra did.</strong> Our first simulation gave no gap, and we wrongly ruled the layout out. The neurons were all in front of the sites. Placed all around the shank they show part of the effect (−1.1 µm), but only after we knew where to look. They are also wider than real units (57 against 43 µm). Real dense recordings come first for this kind of question.</li>
+<li><strong>The single column removes the layout effect,</strong> and makes the slowness of single neurons agree between layouts.</li>
+<li><strong>Cortex is a separate question,</strong> for both features. We leave it for later.</li>
+</ol>
+</section>
+<section id="step-1-shank-ends" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-shank-ends">Step 1: shank ends</h2>
+<p>The spatial spread is the mean distance of the sites to the peak site, weighted by their peak amplitude, within 150 µm. Near the end of a shank, sites are missing on one side and it reads up to 10 µm too low. This affects about a third of NP2 units and 4 % of NP1 units. With mirroring, a site counts twice when its mirror image about the peak site falls beyond the last site.</p>
+<div id="fig-simulated" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-simulated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/simulated_error.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Simulated neurons near the end of a shank, against the same neurons on a shank without ends: median and middle half."><img src="figures/simulated_error.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-simulated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Simulated neurons near the end of a shank, against the same neurons on a shank without ends: median and middle half.
+</figcaption>
+</figure>
+</div>
+<p>The error disappears on average (<a href="#fig-simulated" class="quarto-xref">Figure&nbsp;3</a>); single neurons near an end keep a typical error of 5 µm instead of 10 µm. In the atlas, the gap goes from −4.2 to −2.7 µm on average outside cortex.</p>
+</section>
+<section id="step-2-column-layout" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-column-layout">Step 2: column layout</h2>
+<p>Neuropixels Ultra records real spikes on a 6 µm grid, so the same spike can be read at the site positions of NP1 and of NP2 (1,614 units, 4 mice).</p>
+<div id="tbl-ultra" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ultra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Effect of the site layout, 95 % interval over units. The four mice agree (−1.7 to −2.1 µm).
+</figcaption>
+<div aria-describedby="tbl-ultra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Same real spikes, with mirroring</th>
+<th style="text-align: right;">Change in spread (µm)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NP2 layout minus NP1 layout</td>
+<td style="text-align: right;">−1.8 [−2.0, −1.6]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Columns only (2 instead of 4, same rows)</td>
+<td style="text-align: right;">−1.7 [−1.9, −1.5]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Density only (rows every 15 instead of 20 µm)</td>
+<td style="text-align: right;">−0.1 to +0.2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="step-3-single-column-then-mirroring" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-single-column-then-mirroring">Step 3: single column, then mirroring</h2>
+<p>This is the first step of the <a href="../../analyses/2026-12-np1-np2-pipeline-invariance/index.html">geometry-invariant curvelets</a>: average the two sites of each row, then resample in depth on a common 20 µm grid. We keep depth wavenumbers below 12.5 cycles/mm, the band both probes share.</p>
+<p><strong>Mirroring comes after.</strong> The column has the same grid on every probe, so its peak and its missing side are defined in the same way. Both steps are needed: without mirroring, the column alone leaves a gap of −2.5 µm on synthetic neurons, against −0.3 µm with it. (The resampling also mirrors the rows at the ends, only to keep its filter from being cut; this does not add the missing side.)</p>
+<div id="fig-column-ultra" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-column-ultra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/column_ultra.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: The same Neuropixels Ultra spikes read at the NP1 and NP2 layouts, one point per neuron. Left: probe sites with mirroring. Right: single column with mirroring."><img src="figures/column_ultra.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-column-ultra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The same Neuropixels Ultra spikes read at the NP1 and NP2 layouts, one point per neuron. Left: probe sites with mirroring. Right: single column with mirroring.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-column" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-column-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Synthetic neurons (3,200) are all around the shank, ends included. Before: probe sites, no mirroring. After: single column, then mirroring. The mean slowness has no gap in either.
+</figcaption>
+<div aria-describedby="tbl-column-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">NP2 minus NP1, same neurons</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Spread, synthetic (µm)</td>
+<td style="text-align: right;">−3.6 [−3.7, −3.4]</td>
+<td style="text-align: right;">−0.3 [−0.5, −0.2]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Spread, Ultra (µm)</td>
+<td style="text-align: right;">−1.7 [−1.8, −1.5]</td>
+<td style="text-align: right;">−0.1 [−0.2, +0.0]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Slowness, synthetic: correlation between layouts</td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">0.61</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Slowness, Ultra: correlation between layouts</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;">0.87</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="synthetic-neurons" class="level2">
+<h2 class="anchored" data-anchor-id="synthetic-neurons">Synthetic neurons</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">After</a></li></ul>
+<div class="tab-content" data-group="state">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div id="fig-synthetic-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="synthetic">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-synthetic-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/synthetic_before.png" class="lightbox" data-gallery="synthetic" title="Figure&nbsp;5: 3,200 synthetic neurons, the same ones on both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1."><img src="figures/synthetic_before.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-synthetic-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: 3,200 synthetic neurons, the same ones on both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div id="fig-synthetic-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="synthetic">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-synthetic-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/synthetic_after.png" class="lightbox" data-gallery="synthetic" title="Figure&nbsp;6: 3,200 synthetic neurons, the same ones on both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1."><img src="figures/synthetic_after.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-synthetic-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: 3,200 synthetic neurons, the same ones on both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="neuropixels-ultra" class="level2">
+<h2 class="anchored" data-anchor-id="neuropixels-ultra">Neuropixels Ultra</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">After</a></li></ul>
+<div class="tab-content" data-group="state">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div id="fig-ultra-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="ultra">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ultra-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/ultra_before.png" class="lightbox" data-gallery="ultra" title="Figure&nbsp;7: 1,536 real units, the same spikes read at both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1."><img src="figures/ultra_before.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ultra-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: 1,536 real units, the same spikes read at both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div id="fig-ultra-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="ultra">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ultra-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/ultra_after.png" class="lightbox" data-gallery="ultra" title="Figure&nbsp;8: 1,536 real units, the same spikes read at both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1."><img src="figures/ultra_after.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ultra-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: 1,536 real units, the same spikes read at both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Small groups are noisy: CTXsp has 31 units and MB 43.</p>
+</section>
+<section id="atlas" class="level2">
+<h2 class="anchored" data-anchor-id="atlas">Atlas</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="state">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">Before</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">After</a></li></ul>
+<div class="tab-content" data-group="state">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<div id="fig-atlas-before" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="atlas">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-atlas-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/atlas_before.png" class="lightbox" data-gallery="atlas" title="Figure&nbsp;9: 88,859 good units on NP1 and 22,470 on NP2, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1."><img src="figures/atlas_before.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-atlas-before-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: 88,859 good units on NP1 and 22,470 on NP2, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div id="fig-atlas-after" class="quarto-float quarto-figure quarto-figure-center anchored" data-group="atlas">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-atlas-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/atlas_after.png" class="lightbox" data-gallery="atlas" title="Figure&nbsp;10: 88,859 good units on NP1 and 22,470 on NP2, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1."><img src="figures/atlas_after.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-atlas-after-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: 88,859 good units on NP1 and 22,470 on NP2, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Spread:</strong> outside cortex the mean gap goes from −4.2 to −1.8 µm [−2.6, −1.4]. Thalamus and hippocampus are compatible with no gap.</li>
+<li><strong>Slowness:</strong> there was no mean gap outside cortex, and there is none now.</li>
+<li>The values change scale: the median spread goes from 43 to 36 µm on NP1. The two versions must not be mixed.</li>
+</ul>
+</section>
+<section id="sec-units" class="level2">
+<h2 class="anchored" data-anchor-id="sec-units">Which NP2 units are used</h2>
+<p>The W52 release has 55,103 good NP2 units. Our first version used only 16,748 of them, from insertions with aligned histology, while NP1 also included traced ones. Both probes now follow the same rule.</p>
+<div id="tbl-units" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-units-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: From the release to this note.
+</figcaption>
+<div aria-describedby="tbl-units-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Good NP2 units of W52</th>
+<th style="text-align: right;">Units</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All</td>
+<td style="text-align: right;">55,103</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">No histology, so no region</td>
+<td style="text-align: right;">−14,488</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Outside the 8 regions, or under 100 spikes</td>
+<td style="text-align: right;">−3,908</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Recorded on a single line of sites (3 mice), shown apart</td>
+<td style="text-align: right;">−9,075</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sorted with the whitening bug, see below</td>
+<td style="text-align: right;">−3,681</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Average waveform does not match the spikes</td>
+<td style="text-align: right;">−1,481</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Used</strong></td>
+<td style="text-align: right;"><strong>22,470</strong> (36 mice)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>Whitening bug.</strong> 86 NP2 insertions (5 mice) were sorted with <code>ibl-neuropixel</code> 1.10.0 or 1.11.1, where <code>destripe</code> ignored its spatial filter settings. The sorter then whitens the data with the wrong matrix and detects noise: 12,200 spikes/s on a shank where the raw signal has about 1,500 threshold crossings/s. Fixed in 1.11.2 and 1.11.3 (<a href="https://github.com/int-brain-lab/ibl-neuropixel/pull/89">#89</a>). <strong>These insertions must be sorted again.</strong></li>
+<li><strong>Waveform check.</strong> On all others, we keep units whose average is within a factor 2 of their median spike amplitude: 94 % of units on both probes.</li>
+<li><strong>Single line of sites.</strong> Shanks of the quad base probes have one site per row. The current formula reads 8.0 µm lower than NP1 outside cortex, the single column 2.0 µm lower.</li>
+</ul>
+</section>
+<section id="what-remains" class="level2">
+<h2 class="anchored" data-anchor-id="what-remains">What remains</h2>
+<ul>
+<li><strong>Hypothalamus, midbrain and hindbrain</strong> still read 2.4 to 3.7 µm lower on NP2, striatum 1.5 µm. Cerebellum has only 4 NP2 mice and a wide interval.</li>
+<li><strong>One neuron can still differ between layouts:</strong> by +2.2 µm at one edge of the Ultra grid and −2.2 µm at the other. They cancel only if neurons are detected equally on both sides of the shank.</li>
+<li><strong>Cortex:</strong> NP2 reads higher on both features (+1.3 µm and +0.31 s/m), also with the single column. The areas sampled differ between probes, which may explain it.</li>
+<li><strong>Single spikes</strong> were not tested on the single column, only average waveforms.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What we ruled out
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Reach of the waveforms:</strong> both probes reach the same distance (195 µm on NP2, 200 µm on NP1) and the spread uses the first 150 µm. Smaller radii create a gap of their own, and lose the information on the region (from 11 % to 2 % of the variance at 60 µm).</li>
+<li><strong>Shorter reference of NP2:</strong> a 0.7 mm reference on 1,200 real NP1 units changes their spread by +0.1 µm.</li>
+<li><strong>Distances along the shank only:</strong> the gap on Ultra stays at −1.7 µm. It takes the average of each row, not only the distances.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Methods
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><p>Code: <code>ibldsp.waveforms</code>, pull requests of <a href="#tbl-prs" class="quarto-xref">Table&nbsp;2</a>. The results here come from a prototype of <code>single_column</code>; the library version gives the same gaps on 480 synthetic neurons, within 0.02 µm for the spread. It also normalises the weights, so that a missing site leaves no dip in amplitude.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>arr_column, geometry_column <span class="op">=</span> single_column(arr, channel_geometry)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> find_peak(arr_column)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> compute_spatial_spread(arr_column, df, geometry_column, mirror<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> compute_slowness(arr_column, df, geometry_column)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>Atlas units: W52 average waveforms after filter harmonisation, no failed quality criterion, at least 100 spikes, units of <a href="#tbl-units" class="quarto-xref">Table&nbsp;5</a>. Intervals: resampled mice.</p></li>
+<li><p>Neuropixels Ultra: Ye, Shelton et al.&nbsp;(2025), <a href="https://doi.org/10.6084/m9.figshare.19493588.v3">Figshare 19493588 v3</a>. Units with their peak at least 90 µm from the ends of the grid; each value is the mean of 8 vertical positions of the layout. The outer NP1 columns fall 3 µm outside of the outer pixel centres; averaging over the site area gives the same gap (−1.8 µm).</p></li>
+<li><p>Synthetic: exact line-source model of 4 neurons (L5 and CA1 pyramidal, basket, Purkinje), 300 Hz to 10 kHz, noise of 2 % of the peak.</p></li>
+<li><p>The 20 µm column without the lower cut-off gives a similar result (−0.3 µm on Ultra).</p></li>
+</ul>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Spatial spread and slowness: from probe sites to a single column"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "The spatial spread depends on the probe: sites are missing at shank ends, and NP2 has two columns instead of four. Mirroring fixes the first. Computing it on a single column of sites common to all probes fixes both, and makes the slowness more reliable."</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-12-28"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Olivier Winter"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [waveforms, Neuropixels, NP1, NP2, features, decision, ibl-neuropixel]</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Decision (proposed)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>**Compute the features that use several sites (spatial spread, slowness) on a single column common to all probes.** Keep the probe sites for the</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>features of one waveform (widths, slopes, amplitudes).</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Spatial spread, NP2 minus NP1 (µm) <span class="pp">|</span> Current <span class="pp">|</span> Mirroring <span class="pp">|</span> Single column <span class="pp">|</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:--<span class="pp">|</span>--:<span class="pp">|</span>--:<span class="pp">|</span>--:<span class="pp">|</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Same real spikes, both layouts (Neuropixels Ultra) <span class="pp">|</span> −1.7 <span class="pp">|</span> −1.8 <span class="pp">|</span> **−0.1** <span class="pp">|</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Atlas, mean of the regions outside cortex <span class="pp">|</span> −4.2 <span class="pp">|</span> −2.7 <span class="pp">|</span> **−1.8** <span class="pp">|</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Atlas, variance explained by the region, NP1 / NP2 <span class="pp">|</span> 11 % / 7 % <span class="pp">|</span> 11 % / 8 % <span class="pp">|</span> **15 % / 9 %** <span class="pp">|</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>: Gap between probes at each step. {#tbl-summary}</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>This follows the <span class="co">[</span><span class="ot">harmonisation of the NP1 and NP2 waveforms</span><span class="co">](../2026-12-np1-np2-harmonisation/index.qmd)</span>, which left the spatial spread different between probes.</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Pull request <span class="pp">|</span> What it does <span class="pp">|</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:--<span class="pp">|</span>:--<span class="pp">|</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">ibl-neuropixel#114</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/114)</span> <span class="pp">|</span> Step 1: <span class="in">`compute_spatial_spread(..., mirror=True)`</span> mirrors the missing side at the shank ends. Off by default. <span class="pp">|</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">ibl-neuropixel#116</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/116)</span> <span class="pp">|</span> Step 3: <span class="in">`single_column`</span> projects the waveforms onto a column common to NP1 and NP2. <span class="pp">|</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">ibl-neuropixel#115</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/115)</span> <span class="pp">|</span> Continuous integration runs pytest, so that the tests of the two others are executed. <span class="pp">|</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">ibl-neuropixel#89</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/89)</span> <span class="pp">|</span> Earlier fix of the whitening bug found on the way, see <span class="co">[</span><span class="ot">below</span><span class="co">](#sec-units)</span>. <span class="pp">|</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">ibl-neuropixel#94</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/94)</span>, <span class="co">[</span><span class="ot">#111</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/111)</span> <span class="pp">|</span> Earlier work used here: slowness, and harmonisation of the filters. <span class="pp">|</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>: Code changes. {#tbl-prs}</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="al">![All units of each dataset, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions.](figures/pooled_before.png)</span>{#fig-pooled-before group="pooled"}</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="al">![All units of each dataset, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1. Real data: NP2 units are resampled to the regional mix of NP1; cortex, where the gap has the opposite sign, partly cancels the other regions.](figures/pooled_after.png)</span>{#fig-pooled-after group="pooled"}</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="fu">## Take-aways</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Mirroring helps, but does not explain everything.** It corrects the shank ends, about a third of the gap outside cortex.</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The column layout matters, not the site density.** NP2 has two columns of sites, NP1 has four.</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Our synthetic data did not reveal this; Neuropixels Ultra did.** Our first simulation gave no gap, and we wrongly ruled the layout out. The</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>   neurons were all in front of the sites. Placed all around the shank they show part of the effect (−1.1 µm), but only after we knew where to</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>   look. They are also wider than real units (57 against 43 µm). Real dense recordings come first for this kind of question.</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**The single column removes the layout effect,** and makes the slowness of single neurons agree between layouts.</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Cortex is a separate question,** for both features. We leave it for later.</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 1: shank ends</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>The spatial spread is the mean distance of the sites to the peak site, weighted by their peak amplitude, within 150 µm. Near the end of a shank, sites</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>are missing on one side and it reads up to 10 µm too low. This affects about a third of NP2 units and 4 % of NP1 units. With mirroring, a site counts</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>twice when its mirror image about the peak site falls beyond the last site.</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="al">![Simulated neurons near the end of a shank, against the same neurons on a shank without ends: median and middle half.](figures/simulated_error.png)</span>{#fig-simulated}</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>The error disappears on average (@fig-simulated); single neurons near an end keep a typical error of 5 µm instead of 10 µm. In the atlas, the gap</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>goes from −4.2 to −2.7 µm on average outside cortex.</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 2: column layout</span></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>Neuropixels Ultra records real spikes on a 6 µm grid, so the same spike can be read at the site positions of NP1 and of NP2 (1,614 units, 4 mice).</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Same real spikes, with mirroring <span class="pp">|</span> Change in spread (µm) <span class="pp">|</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:--<span class="pp">|</span>--:<span class="pp">|</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP2 layout minus NP1 layout <span class="pp">|</span> −1.8 <span class="co">[</span><span class="ot">−2.0, −1.6</span><span class="co">]</span> <span class="pp">|</span></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Columns only (2 instead of 4, same rows) <span class="pp">|</span> −1.7 <span class="co">[</span><span class="ot">−1.9, −1.5</span><span class="co">]</span> <span class="pp">|</span></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Density only (rows every 15 instead of 20 µm) <span class="pp">|</span> −0.1 to +0.2 <span class="pp">|</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>: Effect of the site layout, 95 % interval over units. The four mice agree (−1.7 to −2.1 µm). {#tbl-ultra}</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 3: single column, then mirroring</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>This is the first step of the <span class="co">[</span><span class="ot">geometry-invariant curvelets</span><span class="co">](../2026-12-np1-np2-pipeline-invariance/index.qmd)</span>: average the two sites of each row, then</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>resample in depth on a common 20 µm grid. We keep depth wavenumbers below 12.5 cycles/mm, the band both probes share.</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>**Mirroring comes after.** The column has the same grid on every probe, so its peak and its missing side are defined in the same way. Both steps are</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>needed: without mirroring, the column alone leaves a gap of −2.5 µm on synthetic neurons, against −0.3 µm with it. (The resampling also mirrors</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>the rows at the ends, only to keep its filter from being cut; this does not add the missing side.)</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a><span class="al">![The same Neuropixels Ultra spikes read at the NP1 and NP2 layouts, one point per neuron. Left: probe sites with mirroring. Right: single column with mirroring.](figures/column_ultra.png)</span>{#fig-column-ultra}</span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NP2 minus NP1, same neurons <span class="pp">|</span> Before <span class="pp">|</span> After <span class="pp">|</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:--<span class="pp">|</span>--:<span class="pp">|</span>--:<span class="pp">|</span></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Spread, synthetic (µm) <span class="pp">|</span> −3.6 <span class="co">[</span><span class="ot">−3.7, −3.4</span><span class="co">]</span> <span class="pp">|</span> −0.3 <span class="co">[</span><span class="ot">−0.5, −0.2</span><span class="co">]</span> <span class="pp">|</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Spread, Ultra (µm) <span class="pp">|</span> −1.7 <span class="co">[</span><span class="ot">−1.8, −1.5</span><span class="co">]</span> <span class="pp">|</span> −0.1 <span class="co">[</span><span class="ot">−0.2, +0.0</span><span class="co">]</span> <span class="pp">|</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Slowness, synthetic: correlation between layouts <span class="pp">|</span> 0.27 <span class="pp">|</span> 0.61 <span class="pp">|</span></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Slowness, Ultra: correlation between layouts <span class="pp">|</span> 0.46 <span class="pp">|</span> 0.87 <span class="pp">|</span></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>: Synthetic neurons (3,200) are all around the shank, ends included. Before: probe sites, no mirroring. After: single column, then mirroring. The mean slowness has no gap in either. {#tbl-column}</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a><span class="fu">## Synthetic neurons</span></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a><span class="al">![3,200 synthetic neurons, the same ones on both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.](figures/synthetic_before.png)</span>{#fig-synthetic-before group="synthetic"}</span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a><span class="al">![3,200 synthetic neurons, the same ones on both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.](figures/synthetic_after.png)</span>{#fig-synthetic-after group="synthetic"}</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a><span class="fu">## Neuropixels Ultra</span></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a><span class="al">![1,536 real units, the same spikes read at both layouts, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.](figures/ultra_before.png)</span>{#fig-ultra-before group="ultra"}</span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="al">![1,536 real units, the same spikes read at both layouts, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.](figures/ultra_after.png)</span>{#fig-ultra-after group="ultra"}</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>Small groups are noisy: CTXsp has 31 units and MB 43.</span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a><span class="fu">## Atlas</span></span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset group="state"}</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a><span class="fu">### Before</span></span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a><span class="al">![88,859 good units on NP1 and 22,470 on NP2, current formula on the probe sites. Black lines: medians. Numbers: NP2 minus NP1.](figures/atlas_before.png)</span>{#fig-atlas-before group="atlas"}</span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a><span class="fu">### After</span></span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a><span class="al">![88,859 good units on NP1 and 22,470 on NP2, single column, then mirroring. Black lines: medians. Numbers: NP2 minus NP1.](figures/atlas_after.png)</span>{#fig-atlas-after group="atlas"}</span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spread:** outside cortex the mean gap goes from −4.2 to −1.8 µm <span class="co">[</span><span class="ot">−2.6, −1.4</span><span class="co">]</span>. Thalamus and hippocampus are compatible with no gap.</span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Slowness:** there was no mean gap outside cortex, and there is none now.</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The values change scale: the median spread goes from 43 to 36 µm on NP1. The two versions must not be mixed.</span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a><span class="fu">## Which NP2 units are used {#sec-units}</span></span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>The W52 release has 55,103 good NP2 units. Our first version used only 16,748 of them, from insertions with aligned histology, while NP1 also</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a>included traced ones. Both probes now follow the same rule.</span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Good NP2 units of W52 <span class="pp">|</span> Units <span class="pp">|</span></span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:--<span class="pp">|</span>--:<span class="pp">|</span></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> All <span class="pp">|</span> 55,103 <span class="pp">|</span></span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> No histology, so no region <span class="pp">|</span> −14,488 <span class="pp">|</span></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outside the 8 regions, or under 100 spikes <span class="pp">|</span> −3,908 <span class="pp">|</span></span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Recorded on a single line of sites (3 mice), shown apart <span class="pp">|</span> −9,075 <span class="pp">|</span></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Sorted with the whitening bug, see below <span class="pp">|</span> −3,681 <span class="pp">|</span></span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Average waveform does not match the spikes <span class="pp">|</span> −1,481 <span class="pp">|</span></span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Used** | **22,470** (36 mice) <span class="pp">|</span></span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a>: From the release to this note. {#tbl-units}</span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Whitening bug.** 86 NP2 insertions (5 mice) were sorted with <span class="in">`ibl-neuropixel`</span> 1.10.0 or 1.11.1, where <span class="in">`destripe`</span></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a>  ignored its spatial filter settings. The sorter then whitens the data with the wrong matrix and detects noise: 12,200 spikes/s on a shank where the raw</span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a>  signal has about 1,500 threshold crossings/s. Fixed in 1.11.2 and 1.11.3 (<span class="co">[</span><span class="ot">#89</span><span class="co">](https://github.com/int-brain-lab/ibl-neuropixel/pull/89)</span>). **These insertions must be sorted again.**</span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Waveform check.** On all others, we keep units whose average is within a factor 2 of their median spike amplitude: 94 % of units on both probes.</span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Single line of sites.** Shanks of the quad base probes have one site per row. The current formula reads 8.0 µm lower than NP1 outside cortex, the single column</span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a>  2.0 µm lower.</span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a><span class="fu">## What remains</span></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Hypothalamus, midbrain and hindbrain** still read 2.4 to 3.7 µm lower on NP2, striatum 1.5 µm. Cerebellum has only 4 NP2 mice and a wide interval.</span>
+<span id="cb2-174"><a href="#cb2-174" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**One neuron can still differ between layouts:** by +2.2 µm at one edge of the Ultra grid and −2.2 µm at the other. They cancel only if neurons</span>
+<span id="cb2-175"><a href="#cb2-175" aria-hidden="true" tabindex="-1"></a>  are detected equally on both sides of the shank.</span>
+<span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Cortex:** NP2 reads higher on both features (+1.3 µm and +0.31 s/m), also with the single column. The areas sampled differ between probes, which</span>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a>  may explain it.</span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Single spikes** were not tested on the single column, only average waveforms.</span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a>::: {.callout-note collapse="true"}</span>
+<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a><span class="fu">## What we ruled out</span></span>
+<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Reach of the waveforms:** both probes reach the same distance (195 µm on NP2, 200 µm on NP1) and the spread uses the first 150 µm. Smaller radii</span>
+<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a>  create a gap of their own, and lose the information on the region (from 11 % to 2 % of the variance at 60 µm).</span>
+<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Shorter reference of NP2:** a 0.7 mm reference on 1,200 real NP1 units changes their spread by +0.1 µm.</span>
+<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Distances along the shank only:** the gap on Ultra stays at −1.7 µm. It takes the average of each row, not only the distances.</span>
+<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a>::: {.callout-note collapse="true"}</span>
+<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a><span class="fu">## Methods</span></span>
+<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Code: <span class="in">`ibldsp.waveforms`</span>, pull requests of @tbl-prs. The results here come from a prototype of <span class="in">`single_column`</span>; the library version gives the same gaps</span>
+<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a>  on 480 synthetic neurons, within 0.02 µm for the spread. It also normalises the weights, so that a missing site leaves no dip in amplitude.</span>
+<span id="cb2-194"><a href="#cb2-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-195"><a href="#cb2-195" aria-hidden="true" tabindex="-1"></a>  <span class="in">```python</span></span>
+<span id="cb2-196"><a href="#cb2-196" aria-hidden="true" tabindex="-1"></a>  arr_column, geometry_column <span class="op">=</span> single_column(arr, channel_geometry)</span>
+<span id="cb2-197"><a href="#cb2-197" aria-hidden="true" tabindex="-1"></a>  df <span class="op">=</span> find_peak(arr_column)</span>
+<span id="cb2-198"><a href="#cb2-198" aria-hidden="true" tabindex="-1"></a>  df <span class="op">=</span> compute_spatial_spread(arr_column, df, geometry_column, mirror<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-199"><a href="#cb2-199" aria-hidden="true" tabindex="-1"></a>  df <span class="op">=</span> compute_slowness(arr_column, df, geometry_column)</span>
+<span id="cb2-200"><a href="#cb2-200" aria-hidden="true" tabindex="-1"></a>  <span class="in">```</span></span>
+<span id="cb2-201"><a href="#cb2-201" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Atlas units: W52 average waveforms after filter harmonisation, no failed quality criterion, at least 100 spikes, units of @tbl-units. Intervals: resampled mice.</span>
+<span id="cb2-202"><a href="#cb2-202" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Neuropixels Ultra: Ye, Shelton et al. (2025), <span class="co">[</span><span class="ot">Figshare 19493588 v3</span><span class="co">](https://doi.org/10.6084/m9.figshare.19493588.v3)</span>. Units with their peak at least</span>
+<span id="cb2-203"><a href="#cb2-203" aria-hidden="true" tabindex="-1"></a>  90 µm from the ends of the grid; each value is the mean of 8 vertical positions of the layout. The outer NP1 columns fall 3 µm outside of the</span>
+<span id="cb2-204"><a href="#cb2-204" aria-hidden="true" tabindex="-1"></a>  outer pixel centres; averaging over the site area gives the same gap (−1.8 µm).</span>
+<span id="cb2-205"><a href="#cb2-205" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Synthetic: exact line-source model of 4 neurons (L5 and CA1 pyramidal, basket, Purkinje), 300 Hz to 10 kHz, noise of 2 % of the peak.</span>
+<span id="cb2-206"><a href="#cb2-206" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The 20 µm column without the lower cut-off gives a similar result (−0.3 µm on Ultra).</span>
+<span id="cb2-207"><a href="#cb2-207" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Olivier Winter</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

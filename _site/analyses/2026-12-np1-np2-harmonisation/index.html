@@ -385,8 +385,8 @@ Figure&nbsp;9: The ten features measured on average waveforms, after harmonisati
 <ul>
 <li><strong>Peak-to-trough ratio, in cortex and thalamus.</strong> Most of the gap closes, but the rebound after the spike stays slightly smaller on NP2. In cortex this mainly affects broad spikes (<a href="#fig-cortex-narrow-broad" class="quarto-xref">Figure&nbsp;10</a>). Neither noise nor a wrong filter frequency explains it; the cause is open.</li>
 <li><strong>Spike width in the striatum (CNU).</strong> Its units split almost evenly between narrow and broad spikes, so a small change in the mix moves the median a lot. In the caudoputamen, where most NP2 units are, narrow and broad units each match.</li>
-<li><strong>Spatial spread, everywhere but in cortex.</strong> It is 3 to 6 µm smaller on NP2 (on single spikes, also in cortex). The filters cannot fix it, and the site spacing explains only about 1 µm (<a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html#sec-agreement">appendix</a>).</li>
-<li><strong>Slowness, in cortex only.</strong> Spikes read slower on NP2. We have not looked into it.</li>
+<li><strong>Spatial spread, everywhere but in cortex.</strong> It is 3 to 6 µm smaller on NP2, because sites are missing at the shank ends and NP2 has two columns of sites instead of four. <a href="../../analyses/2026-12-spatial-spread-single-column/index.html">Mirroring the sites and computing it on a single column</a> brings the mean gap from −4.2 to −1.8 µm.</li>
+<li><strong>Slowness, in cortex only.</strong> Broad spikes read slower on NP2, in every layer. About half of the gap goes away when brain areas are matched.</li>
 </ul>
 <div id="fig-cortex-narrow-broad" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -431,7 +431,7 @@ Figure&nbsp;12: A typical NP1 and NP2 example. The coloured dashes (stored avera
 <li><strong>To compare NP1 and NP2 spike shapes, use harmonised average waveforms.</strong> The numbers are in the <a href="../../analyses/2026-12-np1-np2-harmonisation/appendix.html#sec-units">appendix</a>.</li>
 <li><strong>Do not compare single-spike durations across probes</strong>, even harmonised. With harmonised single-spike features, region decoders lose some accuracy on NP2, mostly because of the two durations.</li>
 <li><strong>Next: find which step to fix</strong>, by repeating the known-spike test below with matched noise, then with a fixed site, then without removal of duplicate events.</li>
-<li><strong>Do not compare spatial spread across probes</strong>, on single spikes or on averages.</li>
+<li><strong>Do not compare the current spatial spread across probes.</strong> Use the <a href="../../analyses/2026-12-spatial-spread-single-column/index.html">single column version</a>; a smaller gap remains.</li>
 </ul>
 </section>
 <section id="sec-known-spikes" class="level2">
@@ -1018,9 +1018,9 @@ Figure&nbsp;14: Known spikes added to NP1 and NP2 recordings of the same mouse. 
 <span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>  explains it; the cause is open.</span>
 <span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spike width in the striatum (CNU).** Its units split almost evenly between narrow and broad spikes, so a small</span>
 <span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>  change in the mix moves the median a lot. In the caudoputamen, where most NP2 units are, narrow and broad units each match.</span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spatial spread, everywhere but in cortex.** It is 3 to 6 µm smaller on NP2 (on single spikes, also in cortex). The filters cannot fix it, and</span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>  the site spacing explains only about 1 µm (<span class="co">[</span><span class="ot">appendix</span><span class="co">](appendix.qmd#sec-agreement)</span>).</span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Slowness, in cortex only.** Spikes read slower on NP2. We have not looked into it.</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spatial spread, everywhere but in cortex.** It is 3 to 6 µm smaller on NP2, because sites are missing at the shank ends and NP2 has two columns of</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>  sites instead of four. <span class="co">[</span><span class="ot">Mirroring the sites and computing it on a single column</span><span class="co">](../2026-12-spatial-spread-single-column/index.qmd)</span> brings the mean gap from −4.2 to −1.8 µm.</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Slowness, in cortex only.** Broad spikes read slower on NP2, in every layer. About half of the gap goes away when brain areas are matched.</span>
 <span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="al">![Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.](figures/fig7_cortex_narrow_broad.png)</span>{#fig-cortex-narrow-broad}</span>
 <span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
@@ -1045,7 +1045,7 @@ Figure&nbsp;14: Known spikes added to NP1 and NP2 recordings of the same mouse. 
 <span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>  features, region decoders lose some accuracy on NP2, mostly because of the two durations.</span>
 <span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Next: find which step to fix**, by repeating the known-spike test below with matched noise, then with a fixed site, then without</span>
 <span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>  removal of duplicate events.</span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Do not compare spatial spread across probes**, on single spikes or on averages.</span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Do not compare the current spatial spread across probes.** Use the <span class="co">[</span><span class="ot">single column version</span><span class="co">](../2026-12-spatial-spread-single-column/index.qmd)</span>; a smaller gap remains.</span>
 <span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="fu">## Where single spikes go wrong {#sec-known-spikes}</span></span>
 <span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>

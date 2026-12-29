@@ -28,6 +28,7 @@ project:
     - analyses/2026-12-np1-np2-pipeline-invariance/index.qmd
     - analyses/2026-12-np1-np2-harmonisation/index.qmd
     - analyses/2026-12-np1-np2-harmonisation/appendix.qmd
+    - analyses/2026-12-spatial-spread-single-column/index.qmd
 
 website:
   title: "Analysis Hub"

@@ -37,8 +37,11 @@ Mean over the 8 Cosmos regions of |NP2 median - NP1 median|, in SD of NP1 within
 - **Averages:** good units with at least 100 spikes, 10x upsampled features (`up__*` and `harm_up__*`), same cohort as section B3.
 - **Spatial spread and slowness of averages:** up to 1,000 units per region and probe type, 30 kHz, on the sites within 150 um of the peak site, as for the
   single spikes.
-- **Site spacing:** in simulated spikes seen by both layouts, NP2 reads 0.6 to 1.1 um less spread. Spikes at the end of the recorded sites read
-  about 5 to 11 um less on both, which may matter more on NP2, where a shank often has only 0.7 mm of sites. This is not tested.
+- **Spatial spread and layout:** explained and corrected in [a separate report](../2026-12-spatial-spread-single-column/index.qmd).
+- **Spatial spread of single spikes, after mirroring only:** in the same mouse, the gap goes from -2.9 to +0.6 um at the upper sites and from -7.5 to
+  -4.2 um at the lower ones (mean of the recordings). The single column is not tested on single spikes.
+- **Slowness in cortex**, NP2 minus NP1 (s/m): +0.38 [+0.24, +0.51] for all units, +0.38 [+0.21, +0.51] with matched layers, +0.20 [+0.03, +0.40]
+  with matched areas, +0.13 [-0.02, +0.32] with matched layers, areas and spike type.
 - The two are not paired: they differ in unit of observation (channel or sorted unit) and in denoising, and SDs differ, so
   compare before with after rather than single spikes with averages. The within-unit test is in section B2.
 - Violins and medians pool units or channels; the confidence intervals of section B are over mice.

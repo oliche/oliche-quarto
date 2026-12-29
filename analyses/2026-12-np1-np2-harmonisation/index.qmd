@@ -100,9 +100,9 @@ We now measure the same features on the average waveform of each sorted unit, ac
   explains it; the cause is open.
 - **Spike width in the striatum (CNU).** Its units split almost evenly between narrow and broad spikes, so a small
   change in the mix moves the median a lot. In the caudoputamen, where most NP2 units are, narrow and broad units each match.
-- **Spatial spread, everywhere but in cortex.** It is 3 to 6 µm smaller on NP2 (on single spikes, also in cortex). The filters cannot fix it, and
-  the site spacing explains only about 1 µm ([appendix](appendix.qmd#sec-agreement)).
-- **Slowness, in cortex only.** Spikes read slower on NP2. We have not looked into it.
+- **Spatial spread, everywhere but in cortex.** It is 3 to 6 µm smaller on NP2, because sites are missing at the shank ends and NP2 has two columns of
+  sites instead of four. [Mirroring the sites and computing it on a single column](../2026-12-spatial-spread-single-column/index.qmd) brings the mean gap from −4.2 to −1.8 µm.
+- **Slowness, in cortex only.** Broad spikes read slower on NP2, in every layer. About half of the gap goes away when brain areas are matched.
 
 ![Average waveforms of cortical units after harmonisation, split at a spike width of 0.45 ms. Line: median; band: middle half of the units.](figures/fig7_cortex_narrow_broad.png){#fig-cortex-narrow-broad}
 
@@ -127,7 +127,7 @@ as filtering the raw signal and extracting the spikes again (@fig-stored-wavefor
   features, region decoders lose some accuracy on NP2, mostly because of the two durations.
 - **Next: find which step to fix**, by repeating the known-spike test below with matched noise, then with a fixed site, then without
   removal of duplicate events.
-- **Do not compare spatial spread across probes**, on single spikes or on averages.
+- **Do not compare the current spatial spread across probes.** Use the [single column version](../2026-12-spatial-spread-single-column/index.qmd); a smaller gap remains.
 
 ## Where single spikes go wrong {#sec-known-spikes}
 
